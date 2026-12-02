@@ -4,7 +4,7 @@
      without a network what was seen last is still shown (read-only: every change needs the network). Other pages without a network: the offline page with a
      button to try again.
    - The registry API (/v2/), the platform API, the search suggestions and every change (POST) are never touched. */
-const VERSION = 'matregistry-v1';
+const VERSION = 'matregistry-v2';
 const PAGES = 'mr-pages';
 const SHELL = [
   '/offline.html', '/js/offline.js', '/js/pwa.js', '/js/util.js', '/matui/matui.css', '/matui/matui.js', '/matui/matui.boot.js', '/css/app.css', '/favicon.svg',

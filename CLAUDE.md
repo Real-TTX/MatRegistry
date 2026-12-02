@@ -16,7 +16,7 @@ Part of the Mat family on **MatPlatform 2.4** (MatDesign `docs/PLATFORM.md`): Ma
 optional, and **contributes** the launcher Registry (quick actions Repositories, Registries, Copy an image, Access tokens) and two admin widgets. The capability
 `registry.docker` is not written into MatDesign's PLATFORM.md table yet (MatDesign was on a feature branch at the time): add the row there with the next change.
 
-Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of MatDesign (`wwwroot/matui`, release **0.12.0**, bundled
+Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of MatDesign (`wwwroot/matui`, release **0.13.0**, bundled
 from `origin/main`: never edit by hand), plain JavaScript without a build step. Docker-first. Web port **4780** (pgAdmin 4781, local Postgres 4782). UI languages:
 English and German (catalog in `Resources/Texts/*.json`, German with "du"). Accent: olive `#4d7c0f` (white text 5.0:1; not in MatDesign's `AppRegistry` yet).
 
@@ -86,7 +86,7 @@ administration pages check `IsAdmin` in the page and again in the business layer
 **UI (MatDesign rules)**: CRUD = list page (toolbar above, table, pager under it, actions left below) + separate edit page (Save, Back, other buttons, space, Delete);
 a registry has **tabs** (General, Access), a repository (Tags, General), System (General, Registry, Storage). Commands to copy are `mat-input-group` with
 `data-copy` (`_Commands`). Icons via `Ui.Icon` (toolkit sprite + `wwwroot/img/app-icons.svg`). Every `td` has `data-label`. The version at the foot of the menu links
-to `/About`. `pattern` attributes must be valid with the `v` flag (escape `-` and `/` in classes).
+to `/About`. The look is `airy` (`data-look` on `<html>` in every layout, MatDesign rule COLOR-12). `pattern` attributes must be valid with the `v` flag (escape `-` and `/` in classes).
 
 **Code**: Microsoft C# guidelines, file-scoped namespaces, `.editorconfig`. The business layer is static classes taking the context and the actor; no database
 queries in page models or views beyond calling the business layer. English identifiers and comments, UI texts only in the catalog.
