@@ -18,7 +18,7 @@ optional, and **contributes** the launcher Registry (quick actions Repositories,
 
 Stack: ASP.NET Core on **.NET 10**, C#, **Razor Pages**, EF Core + **PostgreSQL**, the **MatUi** toolkit of MatDesign (`wwwroot/matui`, release **0.13.0**, bundled
 from `origin/main`: never edit by hand), plain JavaScript without a build step. Docker-first. Web port **4780** (pgAdmin 4781, local Postgres 4782). UI languages:
-English and German (catalog in `Resources/Texts/*.json`, German with "du"). Accent: olive `#4d7c0f` (white text 5.0:1; not in MatDesign's `AppRegistry` yet).
+English and German (catalog in `Resources/Texts/*.json`, German with "du"). Accent: teal `#0f766e`, the colour of the icon (white text 5.5:1; on dark `#369188`; not in MatDesign's `AppRegistry` yet).
 
 ## Build / run / test
 

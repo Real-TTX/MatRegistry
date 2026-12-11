@@ -3,10 +3,10 @@
    Everything else is the toolkit (matui.css). The only literal colours here are the accent's.
    ========================================================================== */
 
-/* The accent: an olive (white text 5.0:1). Links use it too (5.0:1 on white); on dark surfaces a light olive. */
-[data-app="matregistry"] { --mat-app-accent: #4d7c0f; --mat-app-accent-text: #4d7c0f; }
-:root[data-theme="dark"][data-app="matregistry"] { --mat-app-accent-text: #a3cf5e; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="dark"])[data-app="matregistry"] { --mat-app-accent-text: #a3cf5e; } }
+/* The accent: a deep teal, the colour of the icon (white text 5.5:1). Links use it too (5.5:1 on white); on dark surfaces a light teal. */
+[data-app="matregistry"] { --mat-app-accent: #0f766e; --mat-app-accent-text: #0f766e; }
+:root[data-theme="dark"][data-app="matregistry"] { --mat-app-accent-text: #369188; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="dark"])[data-app="matregistry"] { --mat-app-accent-text: #369188; } }
 
 .md-muted { color: var(--mat-text-muted); }
 .md-danger { color: var(--mat-danger-text); }

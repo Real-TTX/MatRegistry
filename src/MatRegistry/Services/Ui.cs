@@ -10,8 +10,8 @@ public static partial class Ui
     public const string AppId = "matregistry";
     public const string AppName = "MatRegistry";
 
-    /// <summary>The accent of MatRegistry: an olive (white text on it 5.0:1), far from the blues and greens of the other apps of the family.</summary>
-    public const string Accent = "#4d7c0f";
+    /// <summary>The accent of MatRegistry: a deep teal, the colour of its icon (white text on it 5.5:1; Matthix.Apps docs/ICONS.md).</summary>
+    public const string Accent = "#0f766e";
 
     [GeneratedRegex("^[a-z0-9-]+$")]
     private static partial Regex NameRegex();
