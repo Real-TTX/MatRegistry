@@ -32,11 +32,11 @@ English and German (catalog in `Resources/Texts/*.json`, German with "du"). Acce
 - **Real tests with Docker** against the local stack: `docker login localhost:4780 -u admin@example.com` (password: an access token), push, pull, a pull through the
   cache of a bound Docker Hub, `docker buildx imagetools create -t localhost:4780/demo/x:1 <multi-arch image>` for an index with attestations.
 - **Test account (always):** `admin@example.com` / `Start12345` – the first account of a fresh stack (it becomes the administrator).
-- **Real UI tests are end to end in a browser** (Playwright with the installed Edge, `channel: 'msedge'`): every page, the console, a phone (390 px), dark mode.
+- **Real UI tests are end to end in a browser** (Playwright's own headless shell via `__launchTarget()`): every page, the console, a phone (390 px), dark mode.
 - **Migrations:** `dotnet ef migrations add <Name> -p src/MatRegistry -o Data/Migrations` (local tool in `dotnet-tools.json`; a design-time factory exists). Applied at start-up.
 - **Updating MatUi:** take the release of MatDesign (`origin/main`): the CSS is the parts of `src/MatUi/wwwroot/css` joined in the order of the first line of `matui.css`;
   `matui.js`, `matui.boot.js`, `matui-icons.svg` as they are. **MatPlatform:** `node tools/matplatform-copy.js ../MatRegistry/src/MatRegistry` in MatDesign.
-- **Logo:** `node scripts/logo.js` writes the SVGs (mark, favicon, maskable, mono, logo, logo-dark), `scripts/icons.ps1` the PNGs with Edge headless. The glyph of
+- **Logo:** `node scripts/logo.js` writes the SVGs (mark, favicon, maskable, mono, logo, logo-dark), `scripts/icons.ps1` the PNGs with Playwright's headless shell. The glyph of
   the menu is `mat-i-matregistry` in `wwwroot/img/app-icons.svg`.
 - Write files with the editor tools, not with shell heredocs that contain apostrophes or backslashes (Git Bash also rewrites arguments that start with `/`).
 

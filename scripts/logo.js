@@ -6,7 +6,7 @@
 //   mono      one colour (currentColor) for places that tint it; the ribs are cut out
 //   logo      the mark with the word mark (light surfaces), logo-dark (dark surfaces)
 // The glyph of the menu (24 x 24, a line icon like the toolkit's) is the symbol mat-i-matregistry of wwwroot/img/app-icons.svg.
-// The PNG icons are made from these files with scripts/icons.ps1 (Edge headless).
+// The PNG icons are made from these files with scripts/icons.ps1 (Playwright's headless shell).
 //   node scripts/logo.js
 const fs = require('fs');
 const path = require('path');
