@@ -1,0 +1,13 @@
+@model (string Label, string Command)
+@* The one command a page is about (docker pull …), as a strong line: what it does, the whole command and the button that copies it. *@
+@{
+    var words = Model.Command.Split(' ', 3);
+}
+<div class="mat-card md-copyline">
+    @Ui.Tile("terminal", "accent", "mat-hide-sm")
+    <div class="md-copyline__body">
+        <span class="md-command__label">@Model.Label</span>
+        <code class="md-copyline__text"><span class="md-command__verb">@words[0] @words[1]</span> @words[2]</code>
+    </div>
+    <button type="button" class="mat-btn mat-btn--primary md-copyline__copy" data-copy="@Model.Command" aria-label="@L["Common.Copy"]: @Model.Command">@Ui.Icon("copy")<span>@L["Common.Copy"]</span></button>
+</div>

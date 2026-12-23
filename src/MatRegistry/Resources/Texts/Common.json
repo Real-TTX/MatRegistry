@@ -43,5 +43,14 @@
   "Common.Dialog.Notice": { "en": "Notice", "de": "Hinweis" },
   "Common.Dialog.Input": { "en": "Input", "de": "Eingabe" },
   "Common.Validation.Required": { "en": "Please fill in this field.", "de": "Bitte dieses Feld ausfüllen." },
-  "Common.Validation.Code": { "en": "The code has six digits.", "de": "Der Code hat sechs Ziffern." }
+  "Common.Validation.Code": { "en": "The code has six digits.", "de": "Der Code hat sechs Ziffern." },
+  "Common.Ago.Now": { "en": "just now", "de": "gerade eben" },
+  "Common.Ago.Minutes": { "en": "{0} min ago", "de": "vor {0} Min." },
+  "Common.Ago.Hours": { "en": "{0} h ago", "de": "vor {0} Std." },
+  "Common.Ago.Yesterday": { "en": "yesterday", "de": "gestern" },
+  "Common.Ago.Days": { "en": "{0} days ago", "de": "vor {0} Tagen" },
+  "Common.CopyDigest": { "en": "Copy the digest", "de": "Digest kopieren" },
+  "Common.CopyCommand": { "en": "Copy the command", "de": "Befehl kopieren" },
+  "Common.ShowAll": { "en": "Show all", "de": "Alle anzeigen" },
+  "Common.Details": { "en": "Details", "de": "Details" }
 }

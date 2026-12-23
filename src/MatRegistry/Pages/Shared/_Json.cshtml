@@ -1,0 +1,9 @@
+@model string
+@* the manifest as it is stored, folded *@
+<details class="mat-card mat-collapse md-fold">
+    <summary>@Ui.Icon("code")<span>JSON</span>@Ui.Icon("chevron-down", "mat-accordion__chev")</summary>
+    <div class="mat-accordion__body">
+        <pre class="md-json" id="md-json" tabindex="0">@Model</pre>
+        <button type="button" class="mat-btn mat-btn--secondary mat-btn--sm" data-copy="#md-json">@Ui.Icon("copy")<span>@L["Common.Copy"]</span></button>
+    </div>
+</details>

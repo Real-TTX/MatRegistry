@@ -1,10 +1,11 @@
+@using Microsoft.AspNetCore.Html
 @inject Assets Toolkit
 @inject CurrentUser Me
 @inject MenuService Menus
 @{
     // A page fills these in: Title, PageSub (one line under it), Crumbs (the breadcrumb: a list of (Text, Url?)), Width ("narrow" or "wide"),
     // OwnHead (the page draws its own head), NavKey (the item of the menu), SearchText (the text of the search in the top bar).
-    // PageClass (a class of the page). The menu (registry, settings, admin) follows the address.
+    // Tile (the tinted tile before the title, Ui.Tile), the sections HeadMeta (facts under the title) and HeadActions (buttons beside it), PageClass (a class of the page). The menu (registry, settings, admin) follows the address.
     var user = Me.Snapshot!;
     var title = ViewData["Title"] as string ?? Ui.AppName;
     var sub = ViewData["PageSub"] as string;
@@ -91,6 +92,10 @@
                 <button type="button" class="mat-burger" data-nav-toggle aria-label="@L["Shell.OpenMenu"]" aria-controls="mat-nav" aria-expanded="false">@Ui.Icon("menu")</button>
                 <nav class="mat-crumbs" aria-label="@L["Shell.Breadcrumb"]">
                     <ol>
+                        @if (ViewData["NavKey"] as string != "overview")
+                        {
+                            <li><a href="/Overview" aria-label="@L["Shell.Home"]">@Ui.Icon("home")</a></li>
+                        }
                         @if (crumbs.Count == 0)
                         {
                             <li aria-current="page">@title</li>
@@ -100,9 +105,13 @@
                             @for (var i = 0; i < crumbs.Count; i++)
                             {
                                 var c = crumbs[i];
-                                if (i == crumbs.Count - 1 || c.Url is null)
+                                if (i == crumbs.Count - 1)
                                 {
                                     <li aria-current="page">@c.Text</li>
+                                }
+                                else if (c.Url is null)
+                                {
+                                    <li>@c.Text</li>
                                 }
                                 else
                                 {
@@ -127,7 +136,7 @@
                     @await RenderSectionAsync("TopActions", required: false)
                     @if (menu.CanCopy)
                     {
-                        <a class="mat-btn mat-btn--primary mat-btn--icon" href="/Copies/New" aria-label="@L["Copies.New"]" data-tip="@L["Copies.New"]">@Ui.Icon("copy")</a>
+                        <a class="mat-btn mat-btn--primary mat-btn--icon md-topnew" href="/Copies/New" aria-label="@L["Copies.New"]" data-tip="@L["Copies.New"]">@Ui.Icon("copy")</a>
                     }
                 </div>
             </header>
@@ -136,13 +145,22 @@
                 @if (!ownHead)
                 {
                     <div class="mat-page__head">
+                        @if (ViewData["Tile"] is IHtmlContent tile)
+                        {
+                            @tile
+                        }
                         <div class="mat-page__title">
                             <h1>@title</h1>
                             @if (!string.IsNullOrEmpty(sub))
                             {
                                 <p class="mat-page__sub">@sub</p>
                             }
+                            @await RenderSectionAsync("HeadMeta", required: false)
                         </div>
+                        @if (IsSectionDefined("HeadActions"))
+                        {
+                            <div class="md-head-actions">@await RenderSectionAsync("HeadActions", required: false)</div>
+                        }
                     </div>
                 }
 

@@ -1,43 +1,39 @@
 @model ImageConfig
 @*
-    What the config of an image says: created, platform, entrypoint and command, user and folder, ports, volumes, environment, labels and the steps of the build.
-    Shared by the manifest of a repository and the manifest of a remote registry.
+    What the config of an image says: created, entrypoint and command, user and folder, ports, volumes, environment and labels.
+    Shared by the manifest of a repository and the manifest of a remote registry; the steps of the build are _ImageHistory.
 *@
 <div class="mat-card">
-    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("settings")@L["Manifest.Config"]</h2></div>
+    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("play")@L["Manifest.Runs"]</h2></div>
     <div class="mat-card__body">
         <dl class="mat-kv">
-            @if (Model.Created is { } created)
-            {
-                <dt>@L["Manifest.Built"]</dt><dd class="mat-mono">@created.ToString("yyyy-MM-dd HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture)</dd>
-            }
-            @if (ManifestDocument.PlatformOf(Model.Os, Model.Architecture, Model.Variant) is { } platform)
-            {
-                <dt>@L["Manifest.Platform"]</dt><dd class="mat-mono">@platform</dd>
-            }
             @if (Model.Entrypoint.Count > 0)
             {
-                <dt>Entrypoint</dt><dd class="mat-mono md-path">@string.Join(" ", Model.Entrypoint)</dd>
+                <dt>Entrypoint</dt><dd><code class="md-value">@string.Join(" ", Model.Entrypoint)</code></dd>
             }
             @if (Model.Cmd.Count > 0)
             {
-                <dt>Cmd</dt><dd class="mat-mono md-path">@string.Join(" ", Model.Cmd)</dd>
-            }
-            @if (!string.IsNullOrEmpty(Model.User))
-            {
-                <dt>@L["Manifest.User"]</dt><dd class="mat-mono">@Model.User</dd>
-            }
-            @if (!string.IsNullOrEmpty(Model.WorkingDir))
-            {
-                <dt>@L["Manifest.WorkingDir"]</dt><dd class="mat-mono md-path">@Model.WorkingDir</dd>
+                <dt>Cmd</dt><dd><code class="md-value">@string.Join(" ", Model.Cmd)</code></dd>
             }
             @if (Model.ExposedPorts.Count > 0)
             {
-                <dt>@L["Manifest.Ports"]</dt><dd><span class="md-pills">@foreach (var p in Model.ExposedPorts) { <span class="mat-pill mat-pill--plain">@p</span> }</span></dd>
+                <dt>@L["Manifest.Ports"]</dt><dd><span class="md-chips">@foreach (var p in Model.ExposedPorts) {<span class="md-chip">@p</span>}</span></dd>
+            }
+            @if (!string.IsNullOrEmpty(Model.User))
+            {
+                <dt>@L["Manifest.User"]</dt><dd><code class="md-value">@Model.User</code></dd>
+            }
+            @if (!string.IsNullOrEmpty(Model.WorkingDir))
+            {
+                <dt>@L["Manifest.WorkingDir"]</dt><dd><code class="md-value">@Model.WorkingDir</code></dd>
             }
             @if (Model.Volumes.Count > 0)
             {
-                <dt>@L["Manifest.Volumes"]</dt><dd class="mat-mono md-path">@string.Join(", ", Model.Volumes)</dd>
+                <dt>@L["Manifest.Volumes"]</dt><dd><code class="md-value">@string.Join(", ", Model.Volumes)</code></dd>
+            }
+            @if (Model.Created is { } created)
+            {
+                <dt>@L["Manifest.Built"]</dt><dd>@created.ToString(Languages.IsGerman ? "dd.MM.yyyy HH:mm 'UTC'" : "dd/MM/yyyy HH:mm 'UTC'", System.Globalization.CultureInfo.InvariantCulture)</dd>
             }
             @if (!string.IsNullOrEmpty(Model.Author))
             {
@@ -51,7 +47,15 @@
 {
     <div class="mat-card">
         <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Manifest.Env"]</h2></div>
-        <div class="mat-card__body"><pre class="md-json">@string.Join("\n", Model.Env)</pre></div>
+        <div class="mat-card__body">
+            <dl class="md-pairs">
+                @foreach (var line in Model.Env)
+                {
+                    var at = line.IndexOf('=', StringComparison.Ordinal);
+                    <div><dt>@(at < 0 ? line : line[..at])</dt><dd>@(at < 0 ? "" : line[(at + 1)..])</dd></div>
+                }
+            </dl>
+        </div>
     </div>
 }
 
@@ -60,27 +64,12 @@
     <div class="mat-card">
         <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("tag")@L["Manifest.Labels"]</h2></div>
         <div class="mat-card__body">
-            <dl class="mat-kv">
+            <dl class="md-pairs">
                 @foreach (var (key, value) in Model.Labels.OrderBy(l => l.Key, StringComparer.Ordinal))
                 {
-                    <dt class="mat-mono md-path">@key</dt><dd class="md-path">@value</dd>
+                    <div><dt>@key</dt><dd>@value</dd></div>
                 }
             </dl>
-        </div>
-    </div>
-}
-
-@if (Model.History.Count > 0)
-{
-    <div class="mat-card">
-        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("list")@L["Manifest.History"]</h2></div>
-        <div class="mat-card__body">
-            <ol class="md-history">
-                @foreach (var step in Model.History)
-                {
-                    <li><code>@step.Step</code>@if (step.EmptyLayer) { <small>@L["Manifest.NoLayer"]</small> }</li>
-                }
-            </ol>
         </div>
     </div>
 }

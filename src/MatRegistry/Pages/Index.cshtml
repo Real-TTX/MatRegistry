@@ -8,33 +8,52 @@
 }
 
 <section class="md-hero">
-    @Ui.Logo("lg")
-    <h1>MatRegistry</h1>
-    <p class="md-hero__lead">@Html.Raw(L["Landing.Lead"].Value)</p>
-    <div class="mat-btn-row mat-btn-row--plain md-hero__actions">
-        @if (Model.RegistrationOpen)
-        {
-            <a class="mat-btn mat-btn--primary mat-btn--lg" href="/Account/Register">@Ui.Icon("rocket")<span>@L["Landing.Register"]</span></a>
-        }
-        <a class="mat-btn mat-btn--secondary mat-btn--lg" href="/Account/Login">@Ui.Icon("login")<span>@L["Account.Login.Title"]</span></a>
+    <div class="md-hero__text">
+        <p class="md-hero__brand">
+            <img class="md-brandmark md-brandmark--light" src="~/img/logo/matregistry-logo.svg" alt="MatRegistry" width="196" height="40" />
+            <img class="md-brandmark md-brandmark--dark" src="~/img/logo/matregistry-logo-dark.svg" alt="" aria-hidden="true" width="196" height="40" />
+        </p>
+        <h1>@L["Landing.Headline"]</h1>
+        <p class="md-hero__lead">@L["Landing.Lead"]</p>
+        <div class="mat-btn-row mat-btn-row--plain md-hero__actions">
+            @if (Model.RegistrationOpen)
+            {
+                <a class="mat-btn mat-btn--primary mat-btn--lg" href="/Account/Register">@Ui.Icon("rocket")<span>@L["Landing.Register"]</span></a>
+                <a class="mat-btn mat-btn--secondary mat-btn--lg" href="/Account/Login">@Ui.Icon("login")<span>@L["Account.Login.Title"]</span></a>
+            }
+            else
+            {
+                <a class="mat-btn mat-btn--primary mat-btn--lg" href="/Account/Login">@Ui.Icon("login")<span>@L["Account.Login.Title"]</span></a>
+            }
+        </div>
     </div>
+    @* what it looks like: an image on its way into a registry, drawn with the parts of the app *@
+    <figure class="md-demo mat-card" role="img" aria-label="@L["Landing.Demo"]">
+        <div aria-hidden="true">
+            <div class="md-demo__cmd"><span class="md-command__verb">docker push</span> registry.example.com/team/web:2.4</div>
+            <ul class="md-demo__layers">
+                <li><span>e3b0c44298fc</span><span class="mat-meter mat-meter--sm"><span class="mat-meter__fill" data-value="100"></span></span><small>@L["Landing.Demo.Exists"]</small></li>
+                <li><span>7d1a4f0c92be</span><span class="mat-meter mat-meter--sm"><span class="mat-meter__fill" data-value="100"></span></span><small>@L["Landing.Demo.Pushed"]</small></li>
+                <li><span>b52c9e1a60d3</span><span class="mat-meter mat-meter--sm"><span class="mat-meter__fill" data-value="64"></span></span><small>18.2 / 28.4 MB</small></li>
+            </ul>
+            <div class="md-demo__row">
+                @Ui.Tile("box", "accent")
+                <span class="md-row-text"><strong><span class="md-registry">team/</span>web</strong><span class="md-chips"><span class="md-chip md-chip--tag">2.4</span><span class="md-chip">amd64</span><span class="md-chip">arm64</span></span></span>
+                <span class="mat-pill mat-pill--ok">@L["Landing.Demo.Pushed"]</span>
+            </div>
+        </div>
+    </figure>
 </section>
 
 <section class="md-features" aria-label="@L["Landing.Features"]">
-    <div class="mat-card"><div class="mat-card__body">
-        <h2>@Ui.Icon("registry")@L["Landing.Hosted.Title"]</h2>
-        <p>@L["Landing.Hosted.Text"]</p>
-    </div></div>
-    <div class="mat-card"><div class="mat-card__body">
-        <h2>@Ui.Icon("link")@L["Landing.Bound.Title"]</h2>
-        <p>@L["Landing.Bound.Text"]</p>
-    </div></div>
-    <div class="mat-card"><div class="mat-card__body">
-        <h2>@Ui.Icon("copy")@L["Landing.Copy.Title"]</h2>
-        <p>@L["Landing.Copy.Text"]</p>
-    </div></div>
-    <div class="mat-card"><div class="mat-card__body">
-        <h2>@Ui.Icon("key")@L["Landing.Access.Title"]</h2>
-        <p>@L["Landing.Access.Text"]</p>
-    </div></div>
+    @foreach (var (icon, tone, key) in new[] { ("registry", "accent", "Hosted"), ("cache", "info", "Bound"), ("copy", "accent", "Copy"), ("key", "info", "Access") })
+    {
+        <div class="mat-card md-feature">
+            @Ui.Tile(icon, tone, "md-head-tile")
+            <div>
+                <h2>@L["Landing." + key + ".Title"]</h2>
+                <p>@L["Landing." + key + ".Text"]</p>
+            </div>
+        </div>
+    }
 </section>

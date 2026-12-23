@@ -2,6 +2,7 @@
 @model MatRegistry.Pages.Registries.AccessModel
 @{
     ViewData["Title"] = Model.Registry.Name;
+    ViewData["Tile"] = Ui.RegistryTile(Model.Registry.Kind, "md-head-tile");
     ViewData["NavKey"] = "registry-" + Model.Id;
     ViewData["Crumbs"] = new List<(string, string?)> { (L["Registries.Title"].Value, "/Registries"), (Model.Registry.Name, $"/Registries/View?id={Model.Id}"), (L["Registries.Tab.Access"].Value, null) };
 }
@@ -28,8 +29,8 @@
                 @foreach (var p in Model.People)
                 {
                     <tr>
-                        <td data-label="@L["Users.Col.User"]">
-                            <div class="mat-table__name"><span class="mat-avatar mat-avatar--sm" aria-hidden="true">@Ui.Initials(p.DisplayName)</span><span>@p.DisplayName<small class="mat-mono">@p.Email</small></span></div>
+                        <td data-label="@L["Users.Col.User"]" class="mat-table__primary">
+                            <div class="mat-table__name"><span class="mat-avatar mat-avatar--sm" aria-hidden="true">@Ui.Initials(p.DisplayName)</span><span>@p.DisplayName<small>@p.Email</small></span></div>
                         </td>
                         <td data-label="@L["Users.Col.Role"]">
                             @if (p.IsAdmin)
@@ -55,8 +56,8 @@
         </md-table>
     }
     <div class="mat-actions">
-        <a class="mat-btn mat-btn--secondary" href="/Registries">@Ui.Icon("back")<span>@L["Common.Back"]</span></a>
+        <a class="mat-btn mat-btn--secondary" href="/Registries/View?id=@Model.Id">@Ui.Icon("back")<span>@L["Common.Back"]</span></a>
     </div>
 </div>
 
-<p class="md-muted md-mt">@L["Registries.Access.Roles"]</p>
+<p class="mat-muted md-hint">@L["Registries.Access.Roles"]</p>

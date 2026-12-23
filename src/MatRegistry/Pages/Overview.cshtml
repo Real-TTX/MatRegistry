@@ -2,10 +2,13 @@
 @model MatRegistry.Pages.OverviewModel
 @{
     ViewData["Title"] = L["Overview.Title"].Value;
+    ViewData["PageSub"] = L["Overview.Sub", Model.Host].Value;
     ViewData["NavKey"] = "overview";
     var n = Model.Numbers;
-    var commands = new List<(string, string)> { (L["Overview.Login"].Value, $"docker login {Model.Host} -u {Model.UserName}") };
-    if (Model.PushRegistry is { } push)
+    var login = $"docker login {Model.Host} -u {Model.UserName}";
+    var push = Model.PushRegistry ?? "team";
+    var commands = new List<(string, string)> { (L["Overview.Login"].Value, login) };
+    if (Model.PushRegistry is not null)
     {
         commands.Add((L["Overview.Push"].Value, $"docker tag myapp:1.0 {Model.Host}/{push}/myapp:1.0"));
         commands.Add((string.Empty, $"docker push {Model.Host}/{push}/myapp:1.0"));
@@ -15,59 +18,169 @@
     {
         commands.Add((L["Overview.PullCache"].Value, $"docker pull {Model.Host}/{cache}/nginx:latest"));
     }
+
+    var firstRun = n.Recent.Count == 0;
+    var away = n.Unreachable.ToList();
+    var top = n.ByRegistry.Where(r => r.Size > 0).Take(5).ToList();
+    var others = n.ByRegistry.Where(r => r.Size > 0).Skip(5).ToList();
+    var sum = n.ByRegistry.Sum(r => r.Size);
 }
 
-<div class="mat-stats">
-    <a class="mat-stat" href="/Registries">@Ui.Icon("registry", "mat-stat__icon")<span class="mat-stat__label">@L["Registries.Title"]</span><span class="mat-stat__value">@n.Registries.ToString("N0")</span></a>
-    <a class="mat-stat" href="/Repositories">@Ui.Icon("box", "mat-stat__icon")<span class="mat-stat__label">@L["Repositories.Title"]</span><span class="mat-stat__value">@n.Repositories.ToString("N0")</span></a>
-    <a class="mat-stat" href="/Repositories?sort=tags">@Ui.Icon("tag", "mat-stat__icon")<span class="mat-stat__label">@L["Tags.Title"]</span><span class="mat-stat__value">@n.Tags.ToString("N0")</span></a>
-    <a class="mat-stat" href="/Repositories?sort=size">@Ui.Icon("hard-drive", "mat-stat__icon")<span class="mat-stat__label">@L["Overview.Space"]</span><span class="mat-stat__value">@Ui.Bytes(n.Size)</span></a>
-</div>
+@if (n.Registries > 0)
+{
+    <div class="mat-stats md-stats">
+        <a class="mat-stat @(away.Count > 0 ? "mat-stat--warning" : "")" href="/Registries">
+            <span class="mat-stat__label">@L["Registries.Title"]</span><span class="mat-stat__value">@n.Registries.ToString("N0")</span>
+            <span class="mat-stat__delta">@(away.Count > 0 ? L["Overview.Unreachable", string.Join(", ", away.Select(r => r.Name))] : L["Overview.HostedBound", n.Hosted, n.Bound])</span>
+            @Ui.Icon("registry", "mat-stat__icon")
+        </a>
+        <a class="mat-stat" href="/Repositories">
+            <span class="mat-stat__label">@L["Repositories.Title"]</span><span class="mat-stat__value">@n.Repositories.ToString("N0")</span>
+            <span class="mat-stat__delta">@L["Overview.PushedWeek", n.PushedThisWeek]</span>
+            @Ui.Icon("box", "mat-stat__icon")
+        </a>
+        <a class="mat-stat" href="/Repositories?sort=tags">
+            <span class="mat-stat__label">@L["Tags.Title"]</span><span class="mat-stat__value">@n.Tags.ToString("N0")</span>
+            <span class="mat-stat__delta">@L["Overview.TagsPer", (n.Repositories == 0 ? 0 : (double)n.Tags / n.Repositories).ToString("0.#", System.Globalization.CultureInfo.CurrentUICulture)]</span>
+            @Ui.Icon("tag", "mat-stat__icon")
+        </a>
+        <a class="mat-stat" href="/Repositories?sort=pulls">
+            <span class="mat-stat__label">@L["Repositories.Col.Pulls"]</span><span class="mat-stat__value">@n.Pulls.ToString("N0")</span>
+            <span class="mat-stat__delta">@(n.LastPull is null ? L["Overview.NoPull"] : L["Overview.LastPull", Dates.Ago(n.LastPull, Model.Zone)])</span>
+            @Ui.Icon("download", "mat-stat__icon")
+        </a>
+    </div>
+}
 
-<div class="mat-cols md-mt">
-    <div class="mat-col-12 mat-col-lg-7">
-        <section class="md-section">
-            <h2 class="md-section__title">@Ui.Icon("upload")@L["Overview.Recent"]</h2>
-            @if (n.Recent.Count == 0)
-            {
-                <div class="mat-empty mat-empty--framed">
-                    <span class="mat-empty__icon">@Ui.Icon("box")</span>
-                    <div class="mat-empty__title">@L["Overview.Recent.Empty"]</div>
-                    <p>@L[n.Registries == 0 ? (Model.IsAdmin ? "Overview.NoRegistry.Admin" : "Overview.NoRegistry") : "Overview.Recent.EmptyText"]</p>
-                    @if (n.Registries == 0 && Model.IsAdmin)
+@if (firstRun)
+{
+    @* the first run: what is done has a tick, the next step has the button *@
+    var hasRegistry = Model.PushRegistry is not null;
+    var hasToken = Model.Tokens > 0;
+    <section class="mat-card md-first" aria-labelledby="md-first-title">
+        <div class="md-first__head">
+            <span class="mat-empty__icon">@Ui.Icon("rocket")</span>
+            <div>
+                <h2 id="md-first-title">@L["Overview.First"]</h2>
+                <p>@L["Overview.First.Text"]</p>
+            </div>
+        </div>
+        <ol class="md-first__steps">
+            <li class="md-step @(hasRegistry ? "is-done" : "is-next")">
+                <span class="md-step__num" aria-hidden="true">@if (hasRegistry) { @Ui.Icon("check") } else { @("1") }</span>
+                <div class="md-step__body">
+                    <h3>@L["Overview.First.Registry"]@if (hasRegistry) { <span class="mat-sr-only"> (@L["Overview.First.Done"])</span> }</h3>
+                    <p>@L[Model.IsAdmin || hasRegistry ? "Overview.First.Registry.Text" : "Overview.First.Registry.Ask"]</p>
+                    @if (!hasRegistry && Model.IsAdmin)
                     {
                         <a class="mat-btn mat-btn--primary" href="/Registries/Edit">@Ui.Icon("plus")<span>@L["Registries.New"]</span></a>
                     }
                 </div>
-            }
-            else
-            {
-                <md-table caption="@L["Overview.Recent"]">
-                    <thead><tr><th scope="col">@L["Repositories.Col.Name"]</th><th scope="col" class="mat-num">@L["Tags.Title"]</th><th scope="col" class="mat-hide-sm">@L["Repositories.Col.Pushed"]</th></tr></thead>
-                    <tbody>
-                        @foreach (var r in n.Recent)
-                        {
-                            <tr>
-                                <td data-label="@L["Repositories.Col.Name"]"><a class="md-name md-path" href="/Repositories/View?id=@r.Id">@Ui.Icon(r.Kind == RegistryKind.Hosted ? "box" : "cache")<span>@r.FullName</span></a></td>
-                                <td data-label="@L["Tags.Title"]" class="mat-num mat-mono">@r.Tags</td>
-                                <td data-label="@L["Repositories.Col.Pushed"]" class="mat-mono mat-hide-sm">@Dates.Stamp(r.LastPush, Model.Zone)</td>
-                            </tr>
-                        }
-                    </tbody>
-                </md-table>
-            }
-        </section>
-    </div>
-    <div class="mat-col-12 mat-col-lg-5">
-        <div class="mat-card">
-            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
-            <div class="mat-card__body">
-                <partial name="_Commands" model="commands" />
-                <p class="md-muted md-mt">@L[Model.Tokens == 0 ? "Overview.Token.None" : "Overview.Token.Some", Model.Tokens]</p>
-                <div class="mat-btn-row">
-                    <a class="mat-btn mat-btn--secondary" href="/Account/Tokens/Edit">@Ui.Icon("key")<span>@L["Tokens.New"]</span></a>
+            </li>
+            <li class="md-step @(hasToken ? "is-done" : hasRegistry ? "is-next" : "")">
+                <span class="md-step__num" aria-hidden="true">@if (hasToken) { @Ui.Icon("check") } else { @("2") }</span>
+                <div class="md-step__body">
+                    <h3>@L["Overview.First.Token"]@if (hasToken) { <span class="mat-sr-only"> (@L["Overview.First.Done"])</span> }</h3>
+                    <p>@L["Overview.First.Token.Text"]</p>
+                    @if (!hasToken)
+                    {
+                        <a class="mat-btn @(hasRegistry ? "mat-btn--primary" : "mat-btn--secondary")" href="/Account/Tokens/Edit">@Ui.Icon("key")<span>@L["Tokens.New"]</span></a>
+                    }
                 </div>
-            </div>
+            </li>
+            <li class="md-step @(hasRegistry && hasToken ? "is-next" : "")">
+                <span class="md-step__num" aria-hidden="true">3</span>
+                <div class="md-step__body">
+                    <h3>@L["Overview.First.Push"]</h3>
+                    <p>@L["Overview.First.Push.Text"]</p>
+                    <partial name="_Commands" model="@(new List<(string, string)> { (string.Empty, login), (string.Empty, $"docker tag myapp:1.0 {Model.Host}/{push}/myapp:1.0"), (string.Empty, $"docker push {Model.Host}/{push}/myapp:1.0") })" />
+                </div>
+            </li>
+        </ol>
+    </section>
+}
+
+@if (!firstRun || sum > 0)
+{
+    <div class="mat-cols md-cols">
+        @if (!firstRun)
+        {
+            <section class="mat-col-12 mat-col-lg-7 md-section" aria-labelledby="md-recent">
+                <div class="md-section__head">
+                    <h2 class="md-section__title" id="md-recent">@L["Overview.Recent"]</h2>
+                    <a class="md-section__more" href="/Repositories?sort=pushed">@L["Common.ShowAll"]@Ui.Icon("chevron-right")</a>
+                </div>
+                <ul class="mat-itemlist mat-itemlist--inset md-recent">
+                    @foreach (var p in n.Recent)
+                    {
+                        var r = p.Repository;
+                        <li class="mat-item">
+                            <a class="mat-item__main" href="/Repositories/View?id=@r.Id">
+                                <span class="mat-item__lead">@Ui.RepositoryTile(r.Kind)</span>
+                                <span class="mat-item__body">
+                                    <span class="mat-item__title"><span class="md-registry">@r.Registry/</span>@r.Name</span>
+                                    <span class="md-chips">@foreach (var t in p.NewestTags) {<span class="md-chip md-chip--tag">@t</span>}@if (r.Tags > p.NewestTags.Count) {<span class="md-chip md-chip--more">+@(r.Tags - p.NewestTags.Count)</span>}</span>
+                                </span>
+                                <span class="md-recent__end">@Ui.Ago(r.LastPush, Model.Zone)<span class="mat-muted">@(p.ImageSize > 0 ? Ui.Bytes(p.ImageSize) : "")</span></span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+        <div class="mat-col-12 mat-col-lg-5 md-stack">
+            <section class="mat-card">
+                <div class="mat-card__body md-space">
+                    <div class="md-space__head">
+                        <h2 class="md-space__title">@L["Overview.Space"]</h2>
+                        <strong class="md-space__value">@Ui.Bytes(n.Size)</strong>
+                    </div>
+                    @if (sum > 0)
+                    {
+                        <div class="mat-meter mat-meter--stack md-space__bar" aria-hidden="true">
+                            @for (var i = 0; i < top.Count; i++)
+                            {
+                                <span class="mat-meter__fill md-share md-share--@(i + 1)" data-value="@Ui.Percent(top[i].Size, sum)"></span>
+                            }
+                            @if (others.Count > 0)
+                            {
+                                <span class="mat-meter__fill md-share md-share--other" data-value="@Ui.Percent(others.Sum(r => r.Size), sum)"></span>
+                            }
+                        </div>
+                        <ul class="md-legend">
+                            @for (var i = 0; i < top.Count; i++)
+                            {
+                                var r = top[i];
+                                <li><a href="/Registries/View?id=@r.Id"><span class="md-legend__dot md-share md-share--@(i + 1)" aria-hidden="true"></span><span class="md-legend__name">@r.Name</span>@if (r.Kind == RegistryKind.Remote) { <span class="mat-muted">@L["Registries.Kind.Cache"]</span> }<span class="md-legend__value">@Ui.Bytes(r.Size)</span></a></li>
+                            }
+                            @if (others.Count > 0)
+                            {
+                                <li><a href="/Registries?sort=size"><span class="md-legend__dot md-share md-share--other" aria-hidden="true"></span><span class="md-legend__name">@L["Overview.Space.Others", others.Count]</span><span class="md-legend__value">@Ui.Bytes(others.Sum(r => r.Size))</span></a></li>
+                            }
+                        </ul>
+                        @if (n.Shared > 0)
+                        {
+                            <p class="md-space__note">@Ui.Icon("layers")@L["Overview.Space.Shared", Ui.Bytes(n.Shared)]</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="mat-muted">@L["Overview.Space.Empty"]</p>
+                    }
+                </div>
+            </section>
+            @if (!firstRun)
+            {
+                <section class="mat-card">
+                    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
+                    <div class="mat-card__body">
+                        <partial name="_Commands" model="commands" />
+                        <div class="mat-btn-row">
+                            <a class="mat-btn mat-btn--secondary" href="/Account/Tokens@(Model.Tokens == 0 ? "/Edit" : "")">@Ui.Icon("key")<span>@L[Model.Tokens == 0 ? "Tokens.New" : "Tokens.Title"]@(Model.Tokens > 0 ? $" ({Model.Tokens})" : "")</span></a>
+                        </div>
+                    </div>
+                </section>
+            }
         </div>
     </div>
-</div>
+}

@@ -31,7 +31,7 @@
                 <div class="mat-card">
                     <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("broom")@L["System.Gc"]</h2></div>
                     <div class="mat-card__body mat-form">
-                        <p class="md-muted">@L["System.Gc.Text"]</p>
+                        <p class="mat-muted">@L["System.Gc.Text"]</p>
                         <md-field name="GcIntervalHours" kind="number" label="@L["System.GcInterval"]" value="@Model.GcIntervalHours" min="0" max="720" inputmode="numeric" hint="@L["System.GcInterval.Hint"]" />
                         <md-field name="GcUntagged" kind="switch" label="@L["System.GcUntagged"]" value="@Model.GcUntagged.ToString()" hint="@L["System.GcUntagged.Hint"]" />
                     </div>
@@ -67,10 +67,10 @@
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("info")@L["System.About"]</h2></div>
             <div class="mat-card__body">
                 <dl class="mat-kv">
-                    <dt>@L["System.Version"]</dt><dd class="mat-mono">@AppInfo.Version</dd>
-                    <dt>@L["System.Host"]</dt><dd class="mat-mono">@Model.Host</dd>
-                    <dt>@L["System.Database"]</dt><dd class="mat-mono">@Model.Database</dd>
-                    <dt>@L["System.Store"]</dt><dd class="mat-mono">@Model.StorePath</dd>
+                    <dt>@L["System.Version"]</dt><dd>@AppInfo.Version</dd>
+                    <dt>@L["System.Host"]</dt><dd>@Model.Host</dd>
+                    <dt>@L["System.Database"]</dt><dd>@Model.Database</dd>
+                    <dt>@L["System.Store"]</dt><dd class="md-path">@Model.StorePath</dd>
                     <dt>@L["Users.Title"]</dt><dd>@Model.Counts.Users</dd>
                     <dt>@L["Registries.Title"]</dt><dd>@Model.Counts.Registries</dd>
                     <dt>@L["Repositories.Title"]</dt><dd>@Model.Counts.Repositories.ToString("N0")</dd>
@@ -79,7 +79,7 @@
                     <dt>@L["System.Blobs"]</dt><dd>@Model.Counts.Blobs.ToString("N0")</dd>
                     <dt>@L["System.Stored"]</dt><dd>@Ui.Bytes(Model.Counts.StoredBytes)</dd>
                     <dt>@L["System.Free"]</dt><dd>@(Model.FreeBytes < 0 ? "–" : Ui.Bytes(Model.FreeBytes))</dd>
-                    <dt>@L["System.LastGc"]</dt><dd>@(Model.Settings.LastGcDate is { } gc ? Dates.Stamp(gc, Model.Zone) + " · " + Model.Settings.LastGcResult : L["Common.Never"].Value)</dd>
+                    <dt>@L["System.LastGc"]</dt><dd>@Ui.Ago(Model.Settings.LastGcDate, Model.Zone, L["Common.Never"].Value)@(Model.Settings.LastGcDate is null ? "" : " · " + Model.Settings.LastGcResult)</dd>
                     <dt>@L["System.Mail"]</dt><dd>@(Model.MailText ?? L["System.Mail.Off"].Value)</dd>
                 </dl>
             </div>

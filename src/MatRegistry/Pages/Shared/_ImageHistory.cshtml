@@ -1,0 +1,16 @@
+@model ImageConfig
+@* the steps of the build in order, folded: the layers already name the steps that made them *@
+@if (Model.History.Count > 0)
+{
+    <details class="mat-card mat-collapse md-fold">
+        <summary>@Ui.Icon("list-ordered")<span>@L["Manifest.History"]</span><span class="mat-badge mat-badge--soft">@Model.History.Count</span>@Ui.Icon("chevron-down", "mat-accordion__chev")</summary>
+        <div class="mat-accordion__body">
+            <ol class="md-history">
+                @foreach (var step in Model.History)
+                {
+                    <li class="@(step.EmptyLayer ? "is-empty" : "")"><code>@ImageLayers.Command(step.Step)</code>@if (step.EmptyLayer) { <small>@L["Manifest.NoLayer"]</small> }</li>
+                }
+            </ol>
+        </div>
+    </details>
+}

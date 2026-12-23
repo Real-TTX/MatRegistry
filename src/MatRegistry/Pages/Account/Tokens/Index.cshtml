@@ -21,29 +21,27 @@
                 <tr>
                     <th scope="col">@L["Common.Name"]</th>
                     <th scope="col">@L["Tokens.Scope"]</th>
-                    <th scope="col" class="mat-hide-sm">@L["Tokens.Expires"]</th>
-                    <th scope="col" class="mat-hide-md">@L["Tokens.LastUsed"]</th>
-                    <th scope="col"><span class="mat-sr-only">@L["Common.Actions"]</span></th>
+                    <th scope="col">@L["Tokens.Expires"]</th>
+                    <th scope="col">@L["Tokens.LastUsed"]</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var t in Model.Items)
                 {
                     <tr>
-                        <td data-label="@L["Common.Name"]"><a class="md-name" href="/Account/Tokens/Edit?token=@t.Token">@Ui.Icon("key")<span>@t.Name</span></a><small class="md-block-line mat-mono md-muted">@t.SecretPrefix…</small></td>
+                        <td data-label="@L["Common.Name"]" class="mat-table__primary"><div class="mat-table__name">@Ui.Tile("key", t.IsExpired ? "error" : "accent")<span class="md-row-text"><a class="md-row-link" href="/Account/Tokens/Edit?token=@t.Token">@t.Name</a><small class="mat-mono">@t.SecretPrefix…</small></span></div></td>
                         <td data-label="@L["Tokens.Scope"]"><span class="mat-pill @(t.Scope == TokenScope.PullPush ? "mat-pill--accent" : "mat-pill--plain")">@L["Tokens.Scope." + t.Scope]</span></td>
-                        <td data-label="@L["Tokens.Expires"]" class="mat-mono mat-hide-sm">
+                        <td data-label="@L["Tokens.Expires"]" class="mat-table__keep-label">
                             @if (t.IsExpired)
                             {
                                 <span class="mat-pill mat-pill--error">@L["Tokens.Expired"]</span>
                             }
                             else
                             {
-                                @(t.Expires is null ? L["Tokens.NoExpiry"].Value : Dates.Stamp(t.Expires, Model.Zone))
+                                @(t.Expires is null ? L["Tokens.NoExpiry"].Value : Dates.DayText(t.Expires, Model.Zone))
                             }
                         </td>
-                        <td data-label="@L["Tokens.LastUsed"]" class="mat-mono mat-hide-md">@(t.LastUsed is null ? L["Common.Never"].Value : Dates.Stamp(t.LastUsed, Model.Zone))</td>
-                        <td class="mat-table__cell-actions"><div class="mat-table__actions"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Account/Tokens/Edit?token=@t.Token" aria-label="@L["Common.OpenNamed", t.Name]" data-tip="@L["Common.Open"]">@Ui.Icon("chevron-right")</a></div></td>
+                        <td data-label="@L["Tokens.LastUsed"]" class="mat-table__keep-label md-when">@Ui.Ago(t.LastUsed, Model.Zone, L["Common.Never"].Value)</td>
                     </tr>
                 }
             </tbody>
@@ -58,6 +56,6 @@
     <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Tokens.HowTo"]</h2></div>
     <div class="mat-card__body">
         <partial name="_Commands" model="login" />
-        <p class="md-muted md-mt">@L["Tokens.HowTo.Text"]</p>
+        <p class="mat-muted md-mt">@L["Tokens.HowTo.Text"]</p>
     </div>
 </div>

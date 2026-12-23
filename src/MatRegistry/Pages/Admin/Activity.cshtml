@@ -15,15 +15,13 @@
     else
     {
         <md-table caption="@L["Activity.Title"]">
-            <thead><tr><th scope="col">@L["Activity.Col.Date"]</th><th scope="col">@L["Activity.Col.Who"]</th><th scope="col">@L["Activity.Col.What"]</th><th scope="col" class="mat-hide-sm">@L["Activity.Col.Item"]</th></tr></thead>
+            <thead><tr><th scope="col">@L["Activity.Col.What"]</th><th scope="col">@L["Activity.Col.Item"]</th><th scope="col">@L["Activity.Col.Who"]</th><th scope="col">@L["Activity.Col.Date"]</th></tr></thead>
             <tbody>
                 @foreach (var a in Model.Items)
                 {
                     <tr>
-                        <td data-label="@L["Activity.Col.Date"]" class="mat-mono">@Dates.Stamp(a.Date, Model.Zone)</td>
-                        <td data-label="@L["Activity.Col.Who"]">@(a.Who ?? L["Activity.Someone"].Value)</td>
-                        <td data-label="@L["Activity.Col.What"]">@L["Activity.Action." + a.Action]@if (!string.IsNullOrEmpty(a.Detail)) { <small class="md-muted md-block-line">@a.Detail</small> }</td>
-                        <td data-label="@L["Activity.Col.Item"]" class="mat-hide-sm mat-mono">
+                        <td data-label="@L["Activity.Col.What"]" class="mat-table__primary"><div class="mat-table__name">@Ui.ActivityTile(a.Action)<span class="md-row-text"><span class="md-row-link">@L["Activity.Action." + a.Action]</span>@if (!string.IsNullOrEmpty(a.Detail)) { <small class="md-clip" title="@a.Detail">@a.Detail</small> }</span></div></td>
+                        <td data-label="@L["Activity.Col.Item"]" class="md-path">
                             @if (a.RepositoryId is { } repo)
                             {
                                 <a href="/Repositories/View?id=@repo">@a.Target</a>
@@ -37,6 +35,8 @@
                                 @a.Target
                             }
                         </td>
+                        <td data-label="@L["Activity.Col.Who"]">@(a.Who ?? L["Activity.Someone"].Value)</td>
+                        <td data-label="@L["Activity.Col.Date"]" class="md-when">@Ui.Ago(a.Date, Model.Zone)</td>
                     </tr>
                 }
             </tbody>

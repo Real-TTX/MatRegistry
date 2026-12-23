@@ -4,8 +4,8 @@
   "Shell.CloseMenu": { "en": "Close the menu", "de": "Menü schließen" },
   "Shell.OpenMenu": { "en": "Open the menu", "de": "Menü öffnen" },
   "Shell.Breadcrumb": { "en": "Breadcrumb", "de": "Brotkrumen" },
-  "Shell.Menu": { "en": "Menu", "de": "Menü" },
-  "Shell.Menus": { "en": "Menus", "de": "Menüs" },
+  "Shell.Menu": { "en": "Area", "de": "Bereich" },
+  "Shell.Menus": { "en": "Areas", "de": "Bereiche" },
   "Shell.Theme": { "en": "Theme", "de": "Design" },
   "Shell.SignOut": { "en": "Sign out", "de": "Abmelden" },
   "Shell.Install": { "en": "Install the app", "de": "App installieren" },
@@ -32,5 +32,6 @@
   "Password.Mismatch": { "en": "The two passwords are not the same.", "de": "Die beiden Passwörter sind nicht gleich." },
   "Password.Changed": { "en": "Password changed. All other devices are signed out.", "de": "Passwort geändert. Alle anderen Geräte sind abgemeldet." },
   "Admin.Title": { "en": "Administration", "de": "Administration" },
-  "Shell.Area.Registry": { "en": "Registry", "de": "Registry" }
+  "Shell.Area.Registry": { "en": "Registry", "de": "Registry" },
+  "Shell.Home": { "en": "Overview", "de": "Übersicht" }
 }

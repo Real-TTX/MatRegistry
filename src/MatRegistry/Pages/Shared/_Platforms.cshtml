@@ -1,0 +1,7 @@
+@model (IReadOnlyList<string> Platforms, int Shown)
+@* The platforms of an image as calm chips; what does not fit is a number whose tooltip names the rest. linux/ is left out: nearly every image is one. *@
+@{
+    string Name(string p) => p.StartsWith("linux/", StringComparison.Ordinal) ? p[6..] : p;
+    var rest = Model.Platforms.Skip(Model.Shown).ToList();
+}
+<span class="md-chips">@foreach (var p in Model.Platforms.Take(Model.Shown)) {<span class="md-chip" title="@p">@Name(p)</span>}@if (rest.Count > 0) {<span class="md-chip md-chip--more" title="@string.Join(", ", rest)">+@rest.Count<span class="mat-sr-only"> @string.Join(", ", rest)</span></span>}</span>

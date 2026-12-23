@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MatRegistry.Services.Registry;
 
 public sealed record RepositoryRow(long Id, long RegistryId, string Registry, RegistryKind Kind, string Name, int Tags, long Size, DateTime? LastPush, DateTime? LastPull,
-    long Pulls)
+    long Pulls, string? Description)
 {
     public string FullName => $"{Registry}/{Name}";
 }
@@ -53,8 +53,25 @@ public sealed record ManifestDetail(
     IReadOnlyDictionary<string, string> Annotations,
     string Json);
 
-/// <summary>The numbers of the start page for a person: what they can see.</summary>
-public sealed record Overview(int Registries, int Repositories, int Tags, long Size, List<RepositoryRow> Recent);
+/// <summary>A repository pushed to lately, with its newest tags and the size of the image pushed last.</summary>
+public sealed record RecentPush(RepositoryRow Repository, IReadOnlyList<string> NewestTags, long ImageSize);
+
+/// <summary>What one registry holds, for the bar of the used space.</summary>
+public sealed record RegistryShare(long Id, string Name, RegistryKind Kind, int Repositories, long Size, bool? IsReachable);
+
+/// <summary>
+/// The numbers of the start page for a person: what they can see. <see cref="Size"/> counts a layer once, <see cref="ByRegistry"/> in every registry that uses it (the
+/// largest first): what is more there is saved by shared layers (<see cref="Shared"/>).
+/// </summary>
+public sealed record Overview(int Registries, int Hosted, int Repositories, int PushedThisWeek, int Tags, long Size, long Pulls, DateTime? LastPull, List<RecentPush> Recent,
+    List<RegistryShare> ByRegistry)
+{
+    public int Bound => Registries - Hosted;
+
+    public long Shared => Math.Max(0, ByRegistry.Sum(r => r.Size) - Size);
+
+    public IEnumerable<RegistryShare> Unreachable => ByRegistry.Where(r => r.IsReachable is false);
+}
 
 /// <summary>
 /// The repositories for the pages (list, tags, a manifest) and what may be done with them: a person sees the repositories of the registries they have a role in,
@@ -106,13 +123,46 @@ public static class RepositoryService
         var roles = await RegistryPermissions.RolesAsync(db, actor, ct);
         var ids = roles.Keys.ToList();
         var repositories = db.Repositories.AsNoTracking().Where(r => ids.Contains(r.RegistryId) && r.Registry!.IsActive);
-        var recent = await Project(db, repositories.Where(r => r.LastPushDate != null).OrderByDescending(r => r.LastPushDate).Take(6)).ToListAsync(ct);
+        var weekAgo = DateTime.UtcNow.AddDays(-7);
+        var shares = await db.Registries.AsNoTracking().Where(r => ids.Contains(r.Id) && r.IsActive).Select(r => new RegistryShare(r.Id, r.Name, r.Kind,
+            db.Repositories.Count(x => x.RegistryId == r.Id),
+            db.Blobs.Where(b => db.RepositoryBlobs.Any(l => l.BlobId == b.Id && l.Repository!.RegistryId == r.Id)).Sum(b => (long?)b.Size) ?? 0,
+            r.Kind == RegistryKind.Remote ? r.IsReachable : null)).ToListAsync(ct);
         return new Overview(
-            await db.Registries.CountAsync(r => ids.Contains(r.Id) && r.IsActive, ct),
+            shares.Count,
+            shares.Count(r => r.Kind == RegistryKind.Hosted),
             await repositories.CountAsync(ct),
+            await repositories.CountAsync(r => r.LastPushDate >= weekAgo, ct),
             await db.Tags.CountAsync(t => ids.Contains(t.Repository!.RegistryId) && t.Repository.Registry!.IsActive, ct),
             await db.Blobs.Where(b => db.RepositoryBlobs.Any(l => l.BlobId == b.Id && ids.Contains(l.Repository!.RegistryId))).SumAsync(b => (long?)b.Size, ct) ?? 0,
-            recent);
+            await repositories.SumAsync(r => (long?)r.PullCount, ct) ?? 0,
+            await repositories.MaxAsync(r => r.LastPullDate, ct),
+            await RecentAsync(db, repositories, ct),
+            [.. shares.OrderByDescending(r => r.Size).ThenBy(r => r.Name, StringComparer.Ordinal)]);
+    }
+
+    /// <summary>The repositories pushed to last, each with its three newest tags.</summary>
+    private static async Task<List<RecentPush>> RecentAsync(AppDbContext db, IQueryable<Repository> repositories, CancellationToken ct)
+    {
+        var rows = await Project(db, repositories.Where(r => r.LastPushDate != null).OrderByDescending(r => r.LastPushDate).Take(6)).ToListAsync(ct);
+        var ids = rows.Select(r => r.Id).ToList();
+        var tags = await db.Repositories.AsNoTracking().Where(r => ids.Contains(r.Id))
+            .SelectMany(r => db.Tags.Where(t => t.RepositoryId == r.Id).OrderByDescending(t => t.UpdateDate).ThenByDescending(t => t.Id).Take(3)
+                .Select(t => new { t.RepositoryId, t.Id, t.Name, t.UpdateDate, t.Manifest!.TotalSize })).ToListAsync(ct);
+        return [.. rows.Select(r =>
+        {
+            var newest = tags.Where(t => t.RepositoryId == r.Id).OrderByDescending(t => t.UpdateDate).ThenByDescending(t => t.Id).ToList();
+            return new RecentPush(r, [.. newest.Select(t => t.Name)], newest.Count == 0 ? 0 : newest[0].TotalSize);
+        })];
+    }
+
+    /// <summary>The id of a repository the actor may see, by its registry and name (the way from a finished copy to its image); null when there is none.</summary>
+    public static async Task<long?> FindAsync(AppDbContext db, RegistryActor actor, long registryId, string name, CancellationToken ct)
+    {
+        var roles = await RegistryPermissions.RolesAsync(db, actor, ct);
+        return roles.ContainsKey(registryId)
+            ? await db.Repositories.Where(r => r.RegistryId == registryId && r.Name == name && r.Registry!.IsActive).Select(r => (long?)r.Id).FirstOrDefaultAsync(ct)
+            : null;
     }
 
     public static async Task<RepositoryDetail?> GetAsync(AppDbContext db, RegistryActor actor, long id, CancellationToken ct)
@@ -302,7 +352,7 @@ public static class RepositoryService
         => query.Select(r => new RepositoryRow(r.Id, r.RegistryId, r.Registry!.Name, r.Registry.Kind, r.Name,
             db.Tags.Count(t => t.RepositoryId == r.Id),
             db.Blobs.Where(b => db.RepositoryBlobs.Any(l => l.BlobId == b.Id && l.RepositoryId == r.Id)).Sum(b => (long?)b.Size) ?? 0,
-            r.LastPushDate, r.LastPullDate, r.PullCount));
+            r.LastPushDate, r.LastPullDate, r.PullCount, r.Description));
 
     private static string Pretty(byte[] content)
     {

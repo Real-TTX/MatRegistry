@@ -10,7 +10,7 @@ namespace MatRegistry.Pages.Copies;
 
 /// <summary>
 /// A new copy of an image: from a registry the person may pull from (hosted or remote) into one they may push to (hosted or remote), under a repository and a tag.
-/// The pages of a repository, a tag and a remote image open it filled in (<c>?source=&amp;repository=&amp;reference=</c>).
+/// The pages of a repository, a tag and a remote image open it filled in (<c>?source=&amp;repository=&amp;reference=</c>), a failed copy also with its target (<c>&amp;target=&amp;to=&amp;tag=</c>).
 /// </summary>
 public sealed class NewModel(AppDbContext db, CopyQueue queue) : AppPageModel
 {
@@ -30,7 +30,7 @@ public sealed class NewModel(AppDbContext db, CopyQueue queue) : AppPageModel
 
     public List<Choice> Targets { get; private set; } = [];
 
-    public async Task<IActionResult> OnGetAsync(long? source, string? repository, string? reference)
+    public async Task<IActionResult> OnGetAsync(long? source, string? repository, string? reference, long? target, string? to, string? tag)
     {
         await LoadAsync();
         if (Targets.Count == 0)
@@ -44,10 +44,17 @@ public sealed class NewModel(AppDbContext db, CopyQueue queue) : AppPageModel
         SourceReference = string.IsNullOrEmpty(reference) ? "latest" : reference;
 
         // the target is a hosted registry that is not the source, by default with the same name and tag (Docker Hub's library/ left out)
-        var target = Targets.FirstOrDefault(t => t.Value != SourceRegistryId.ToString(CultureInfo.InvariantCulture)) ?? Targets[0];
-        TargetRegistryId = long.Parse(target.Value, CultureInfo.InvariantCulture);
+        var proposed = Targets.FirstOrDefault(t => t.Value != SourceRegistryId.ToString(CultureInfo.InvariantCulture)) ?? Targets[0];
+        TargetRegistryId = long.Parse(proposed.Value, CultureInfo.InvariantCulture);
         TargetRepository = SourceRepository.StartsWith("library/", StringComparison.Ordinal) ? SourceRepository[8..] : SourceRepository;
         TargetTag = RegistryNames.IsTag(SourceReference) ? SourceReference : string.Empty;
+
+        // "Try again" of a failed copy names the target too
+        if (target is { } wanted && Targets.Exists(t => t.Value == wanted.ToString(CultureInfo.InvariantCulture)))
+        {
+            (TargetRegistryId, TargetRepository, TargetTag) = (wanted, to ?? TargetRepository, tag ?? TargetTag);
+        }
+
         return Page();
     }
 

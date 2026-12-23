@@ -4,7 +4,10 @@
     var title = Model.IsNew ? L[Model.Kind == RegistryKind.Remote ? "Registries.Bind" : "Registries.New"].Value : Model.Name;
     ViewData["Title"] = title;
     ViewData["NavKey"] = Model.IsNew ? "registries" : "registry-" + Model.Id;
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Registries.Title"].Value, "/Registries"), (Model.IsNew ? L["Common.New"].Value : Model.Name, null) };
+    ViewData["Crumbs"] = Model.IsNew
+        ? new List<(string, string?)> { (L["Registries.Title"].Value, "/Registries"), (title, null) }
+        : [(L["Registries.Title"].Value, "/Registries"), (Model.Name, $"/Registries/View?id={Model.Id}"), (L["Common.Edit"].Value, null)];
+    ViewData["Tile"] = Model.IsNew ? null : Ui.RegistryTile(Model.Kind, "md-head-tile");
     var s = Model.Stored;
 }
 
@@ -56,14 +59,13 @@
             </md-buttons>
         </form>
     </div>
-    <div class="mat-col-12 mat-col-lg-5">
+    <div class="mat-col-12 mat-col-lg-5 md-stack">
         <div class="mat-card">
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("info")@L["Registries.HowTo"]</h2></div>
-            <div class="mat-card__body">
-                <p>@L["Registries.HowTo.Hosted"]</p>
-                <p>@L["Registries.HowTo.Remote"]</p>
-                <p class="md-muted">@L["Registries.HowTo.Examples"]</p>
-            </div>
+            <ul class="mat-itemlist mat-itemlist--lines-none md-howto">
+                <li class="mat-item mat-item--wrap mat-item--top"><div class="mat-item__main"><span class="mat-item__lead">@Ui.RegistryTile(RegistryKind.Hosted)</span><span class="mat-item__body"><span class="mat-item__title">@L["Registries.Kind.Hosted"]</span><span class="mat-item__text">@L["Registries.HowTo.Hosted"]</span></span></div></li>
+                <li class="mat-item mat-item--wrap mat-item--top"><div class="mat-item__main"><span class="mat-item__lead">@Ui.RegistryTile(RegistryKind.Remote)</span><span class="mat-item__body"><span class="mat-item__title">@L["Registries.Kind.Remote"]</span><span class="mat-item__text">@L["Registries.HowTo.Remote"]</span></span></div></li>
+            </ul>
         </div>
         @if (s is { Kind: RegistryKind.Remote })
         {
@@ -73,20 +75,9 @@
                     <dl class="mat-kv">
                         <dt>@L["Common.Status"]</dt>
                         <dd>
-                            @if (s.IsReachable is true)
-                            {
-                                <span class="mat-pill mat-pill--ok">@L["Registries.Reachable"]</span>
-                            }
-                            else if (s.IsReachable is false)
-                            {
-                                <span class="mat-pill mat-pill--error">@L["Registries.Unreachable"]</span>
-                            }
-                            else
-                            {
-                                <span class="mat-pill mat-pill--plain">@L["Registries.Unchecked"]</span>
-                            }
+                            <partial name="_RegistryState" model="(s.Kind, s.IsActive, s.IsReachable, s.LastCheckResult)" />
                         </dd>
-                        <dt>@L["Registries.CheckedAt"]</dt><dd class="mat-mono">@(s.LastCheck is null ? L["Common.Never"].Value : Dates.Stamp(s.LastCheck, Model.Zone))</dd>
+                        <dt>@L["Registries.CheckedAt"]</dt><dd>@Ui.Ago(s.LastCheck, Model.Zone, L["Common.Never"].Value)</dd>
                         @if (!string.IsNullOrEmpty(s.LastCheckResult))
                         {
                             <dt>@L["Registries.Answer"]</dt><dd class="md-path">@s.LastCheckResult</dd>

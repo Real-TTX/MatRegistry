@@ -34,6 +34,9 @@ public sealed class ViewModel(AppDbContext db, InstanceService instance) : AppPa
 
     public string Zone => Me.TimeZone;
 
+    /// <summary>The tag pushed last (whatever the list below is sorted or searched by), for the pull command.</summary>
+    public string? Newest { get; private set; }
+
     /// <summary>The address of an image of this repository: <c>host/registry/repository:tag</c>.</summary>
     public string Image(string reference) => $"{Host}/{Repository.FullName}{(RegistryNames.IsDigest(reference) ? "@" : ":")}{reference}";
 
@@ -103,6 +106,9 @@ public sealed class ViewModel(AppDbContext db, InstanceService instance) : AppPa
         var desc = ListQuery.Descending(Request);
         var page = ListQuery.Page(Request);
         Tags = await RepositoryService.TagsAsync(db, actor, Id, new TagCriteria(search, sort, desc, page, PageSize), ct) ?? new TagList([], 0, 0);
+        Newest = page == 1 && search is null && sort == "pushed" && !desc
+            ? Tags.Items.FirstOrDefault()?.Name
+            : (await RepositoryService.TagsAsync(db, actor, Id, new TagCriteria(null, "pushed", false, 1, 1), ct))?.Items.FirstOrDefault()?.Name;
         Toolbar = new ToolbarModel
         {
             Id = "tags",

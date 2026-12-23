@@ -12,10 +12,10 @@ public sealed class ViewModel(AppDbContext db) : AppPageModel
 
     public CopyRow Job { get; private set; } = null!;
 
-    public bool Running => Job.State is CopyState.Waiting or CopyState.Running;
+    public bool Running => Job.Running;
 
-    /// <summary>How far it is in per cent (by blobs), for the meter.</summary>
-    public int Percent => Job.BlobsTotal == 0 ? (Job.State == CopyState.Done ? 100 : 0) : (int)Math.Round(100.0 * (Job.BlobsCopied + Job.BlobsSkipped) / Job.BlobsTotal);
+    /// <summary>Where the finished copy is: its repository here, or its page at the bound registry; null while there is none to open.</summary>
+    public string? TargetUrl { get; private set; }
 
     public string Zone => Me.TimeZone;
 
@@ -27,6 +27,11 @@ public sealed class ViewModel(AppDbContext db) : AppPageModel
         }
 
         Job = job;
+        if (job.State == CopyState.Done)
+        {
+            TargetUrl = await CopyService.TargetUrlAsync(db, RegistryActor.ForUser(Me), job.Input, HttpContext.RequestAborted);
+        }
+
         return Page();
     }
 

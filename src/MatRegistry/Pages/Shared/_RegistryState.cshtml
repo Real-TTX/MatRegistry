@@ -1,0 +1,18 @@
+@model (RegistryKind Kind, bool IsActive, bool? IsReachable, string? Answer)
+@* the state of a registry as a pill: off, active, reachable or not; a word and a colour, never the colour alone *@
+@if (!Model.IsActive)
+{
+    <span class="mat-pill mat-pill--warn">@L["Registries.Off"]</span>
+}
+else if (Model.Kind == RegistryKind.Hosted)
+{
+    <span class="mat-pill mat-pill--ok">@L["Common.Active"]</span>
+}
+else if (Model.IsReachable is { } reachable)
+{
+    <span class="mat-pill mat-pill--@(reachable ? "ok" : "error")" title="@Model.Answer">@L[reachable ? "Registries.Reachable" : "Registries.Unreachable"]</span>
+}
+else
+{
+    <span class="mat-pill mat-pill--plain">@L["Registries.Unchecked"]</span>
+}

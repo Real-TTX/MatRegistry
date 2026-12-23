@@ -65,13 +65,14 @@
         }
         else if (Model.IdentityEnabled)
         {
+            <div class="mat-divider mat-divider--text md-or">@L["Account.Login.Or"]</div>
             <div class="mat-btn-row mat-btn-row--plain">
-                <a class="mat-btn mat-btn--block" id="lf-sso" href="@Model.IdentitySignInUrl">@Ui.Icon("shield")<span>@L["Account.Login.Sso"]</span></a>
+                <a class="mat-btn mat-btn--secondary mat-btn--block" id="lf-sso" href="@Model.IdentitySignInUrl">@Ui.Icon("shield")<span>@L["Account.Login.Sso"]</span></a>
             </div>
         }
         @if (Model.CanRegister)
         {
-            <p class="mat-muted">@L["Account.Login.NoAccount"] <a href="/Account/Register">@L["Account.Login.RegisterNow"]</a></p>
+            <p class="mat-muted md-auth-alt">@L["Account.Login.NoAccount"] <a href="/Account/Register">@L["Account.Login.RegisterNow"]</a></p>
         }
     </form>
 </div>

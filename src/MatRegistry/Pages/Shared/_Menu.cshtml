@@ -2,7 +2,7 @@
 @inject CurrentUser Me
 @*
     The menus (SHELL-01 .. SHELL-19): one panel per menu of the switcher at the foot (SHELL-15), the one of the page shown.
-    - registry: Copy an image (the main action), Overview, Repositories, Registries, Copies, then every registry of the person
+    - registry: Copy an image (the main action; New registry while there is none to copy into), Overview, Repositories, Registries, Copies, then every registry of the person
     - settings: profile, password, access tokens, my data
     - admin:    users, connections, activity, system (administrators only)
     A page names what it shows: ViewData["NavKey"] ("overview", "repositories", "registries", "copies", "registry-4").
@@ -23,9 +23,13 @@
         {
             <li><a class="mat-nav__item mat-nav__item--primary" href="/Copies/New">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a></li>
         }
+        else if (Me.IsAdmin)
+        {
+            <li><a class="mat-nav__item mat-nav__item--primary" href="/Registries/Edit">@Ui.Icon("plus")<span>@L["Registries.New"]</span></a></li>
+        }
         <li><a class="@Cls(key == "overview")" href="/Overview" aria-current="@Cur(key == "overview")">@Ui.Icon("dashboard")<span>@L["Overview.Title"]</span></a></li>
-        <li><a class="@Cls(key == "repositories")" href="/Repositories" aria-current="@Cur(key == "repositories")">@Ui.Icon("box")<span>@L["Repositories.Title"]</span></a></li>
-        <li><a class="@Cls(key == "registries")" href="/Registries" aria-current="@Cur(key == "registries")">@Ui.Icon("registry")<span>@L["Registries.Title"]</span></a></li>
+        <li><a class="@Cls(key == "repositories")" href="/Repositories" aria-current="@Cur(key == "repositories")">@Ui.Icon("box")<span>@L["Repositories.Title"]</span>@if (m.Repositories > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(m.Repositories)</span> }</a></li>
+        <li><a class="@Cls(key == "registries")" href="/Registries" aria-current="@Cur(key == "registries")">@Ui.Icon("registry")<span>@L["Registries.Title"]</span>@if (m.Registries.Count > 0) { <span class="mat-nav__badge mat-nav__badge--plain">@Badge(m.Registries.Count)</span> }</a></li>
         <li>
             <a class="@Cls(key == "copies")" href="/Copies" aria-current="@Cur(key == "copies")">@Ui.Icon("copy")<span>@L["Copies.Title"]</span>
                 @if (m.CopiesRunning > 0)
@@ -42,7 +46,7 @@
         @foreach (var r in m.Registries)
         {
             var on = key == "registry-" + r.Id;
-            <li><a class="@Cls(on)" href="/Registries/View?id=@r.Id" aria-current="@Cur(on)">@Ui.Icon(r.Kind == RegistryKind.Hosted ? "registry" : "link")<span>@r.Name</span></a></li>
+            <li><a class="@Cls(on)" href="/Registries/View?id=@r.Id" aria-current="@Cur(on)">@Ui.Icon(r.Kind == RegistryKind.Hosted ? "registry" : "link")<span>@r.Name</span>@if (r.Unreachable) { <span class="mat-nav__badge mat-nav__badge--dot mat-nav__badge--warn" title="@L["Registries.Unreachable"]"><span class="mat-sr-only">@L["Registries.Unreachable"]</span></span> }</a></li>
         }
     </ul>
 </nav>

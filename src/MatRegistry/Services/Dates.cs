@@ -83,6 +83,42 @@ public static class Dates
     public static string Stamp(DateTime? utc, string? zone)
         => utc is null ? string.Empty : Local(utc.Value, zone).ToString(De ? "dd.MM.yyyy HH:mm" : "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 
+    /// <summary>
+    /// How long ago a moment (UTC) was, for the lists: "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", from a week on the day ("12 Nov", with the year when it
+    /// is another one). "Yesterday" and the days follow the calendar of the person's zone, not 24 hours.
+    /// </summary>
+    public static string Ago(DateTime? utc, string? zone, DateTime? nowUtc = null)
+    {
+        if (utc is not { } moment)
+        {
+            return string.Empty;
+        }
+
+        var now = nowUtc ?? DateTime.UtcNow;
+        var passed = now - moment;
+        var (day, today) = (DateOnly.FromDateTime(Local(moment, zone)), DateOnly.FromDateTime(Local(now, zone)));
+        var days = today.DayNumber - day.DayNumber;
+        return days switch
+        {
+            <= 1 when passed < TimeSpan.FromMinutes(1) => Text.T("Common.Ago.Now"),
+            <= 1 when passed < TimeSpan.FromHours(1) => Text.T("Common.Ago.Minutes", (int)passed.TotalMinutes),
+            <= 0 => Text.T("Common.Ago.Hours", (int)passed.TotalHours),
+            1 => Text.T("Common.Ago.Yesterday"),
+            < 7 => Text.T("Common.Ago.Days", days),
+            _ => day.Year == today.Year ? DayMonth(day) : $"{DayMonth(day)} {day.Year}",
+        };
+    }
+
+    /// <summary>The day of a moment in the zone of a person: "12 Nov 2026".</summary>
+    public static string DayText(DateTime? utc, string? zone)
+        => utc is { } moment && DateOnly.FromDateTime(Local(moment, zone)) is var day ? $"{DayMonth(day)} {day.Year}" : string.Empty;
+
+    /// <summary>A time span for people: "4 s", "2 min 5 s", "1 h 3 min".</summary>
+    public static string Span(TimeSpan span)
+        => span.TotalSeconds < 60 ? $"{Math.Max(1, (int)Math.Round(span.TotalSeconds))} s"
+            : span.TotalMinutes < 60 ? $"{(int)span.TotalMinutes} min {span.Seconds} s"
+            : $"{(int)span.TotalHours} h {span.Minutes} min";
+
     /// <summary>The last moment of a day in a time zone, in UTC (a link that works "until" a day works the whole day).</summary>
     public static DateTime EndOfDayUtc(DateOnly day, string? zone)
         => TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(day.ToDateTime(new TimeOnly(23, 59, 59)), DateTimeKind.Unspecified), Zone(zone));

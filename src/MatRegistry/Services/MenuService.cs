@@ -7,7 +7,10 @@ namespace MatRegistry.Services;
 /// <summary>What the menu shows: the registries of the person (hosted and bound), the copies that run.</summary>
 public sealed class MenuModel
 {
-    public IReadOnlyList<(long Id, string Name, RegistryKind Kind)> Registries { get; init; } = [];
+    public IReadOnlyList<(long Id, string Name, RegistryKind Kind, bool Unreachable)> Registries { get; init; } = [];
+
+    /// <summary>The repositories the person may pull from.</summary>
+    public int Repositories { get; init; }
 
     /// <summary>Copies of the person that wait or run.</summary>
     public int CopiesRunning { get; init; }
@@ -63,10 +66,11 @@ public sealed class MenuService(AppDbContext db, CurrentUser me)
         var roles = await RegistryPermissions.RolesAsync(db, actor);
         var ids = roles.Keys.ToList();
         var registries = await db.Registries.AsNoTracking().Where(r => ids.Contains(r.Id) && r.IsActive).OrderBy(r => r.Name)
-            .Select(r => new { r.Id, r.Name, r.Kind }).ToListAsync();
+            .Select(r => new { r.Id, r.Name, r.Kind, Unreachable = r.Kind == RegistryKind.Remote && r.IsReachable == false }).ToListAsync();
         _model = new MenuModel
         {
-            Registries = [.. registries.Select(r => (r.Id, r.Name, r.Kind))],
+            Registries = [.. registries.Select(r => (r.Id, r.Name, r.Kind, r.Unreachable))],
+            Repositories = await db.Repositories.CountAsync(r => ids.Contains(r.RegistryId) && r.Registry!.IsActive),
             CopiesRunning = await db.CopyJobs.CountAsync(j => j.UserId == me.RequiredId && (j.State == CopyState.Waiting || j.State == CopyState.Running)),
             CanCopy = roles.Values.Any(r => r >= AccessRole.Editor),
         };

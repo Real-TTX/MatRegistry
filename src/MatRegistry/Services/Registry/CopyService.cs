@@ -9,7 +9,13 @@ namespace MatRegistry.Services.Registry;
 public sealed record CopyInput(long SourceRegistryId, string SourceRepository, string SourceReference, long TargetRegistryId, string TargetRepository, string TargetTag);
 
 public sealed record CopyRow(Guid Token, string Source, string Target, CopyState State, int BlobsTotal, int BlobsCopied, int BlobsSkipped, long BytesCopied,
-    string? Digest, string? Message, DateTime Created, DateTime? Finished, string Owner);
+    string? Digest, string? Message, DateTime Created, DateTime? Finished, string Owner, CopyInput Input)
+{
+    /// <summary>How far it is in per cent (by blobs), for the meter.</summary>
+    public int Percent => State == CopyState.Done ? 100 : BlobsTotal == 0 ? 0 : (int)Math.Round(100.0 * (BlobsCopied + BlobsSkipped) / BlobsTotal);
+
+    public bool Running => State is CopyState.Waiting or CopyState.Running;
+}
 
 public sealed record CopyCriteria(string? Search, string? State, string Sort, bool Descending, int Page, int PageSize);
 
@@ -73,10 +79,11 @@ public static class CopyService
             j.CreateDate,
             j.FinishedDate,
             j.UserId,
+            Input = new CopyInput(j.SourceRegistryId, j.SourceRepository, j.SourceReference, j.TargetRegistryId, j.TargetRepository, j.TargetTag),
         }).ToListAsync(ct);
         var owners = await OwnersAsync(db, rows.Select(r => r.UserId), ct);
         return [.. rows.Select(r => new CopyRow(r.Token, r.Source, r.Target, r.State, r.BlobsTotal, r.BlobsCopied, r.BlobsSkipped, r.BytesCopied, r.Digest, r.Message,
-            r.CreateDate, r.FinishedDate, owners.GetValueOrDefault(r.UserId, string.Empty)))];
+            r.CreateDate, r.FinishedDate, owners.GetValueOrDefault(r.UserId, string.Empty), r.Input))];
     }
 
     /// <summary>Checks a copy against the roles of the person and starts it; answers the job, or the messages of the fields that are wrong.</summary>
@@ -148,6 +155,19 @@ public static class CopyService
         db.CopyJobs.Add(job);
         await db.SaveChangesAsync(ct);
         return (job, errors);
+    }
+
+    /// <summary>The page of the image a finished copy made: its repository here, or its tags at the bound registry; null when the person may not see it (any more).</summary>
+    public static async Task<string?> TargetUrlAsync(AppDbContext db, RegistryActor actor, CopyInput input, CancellationToken ct)
+    {
+        var kind = await db.Registries.Where(r => r.Id == input.TargetRegistryId && r.IsActive).Select(r => (RegistryKind?)r.Kind).FirstOrDefaultAsync(ct);
+        if (kind == RegistryKind.Remote)
+        {
+            return (await RegistryPermissions.RolesAsync(db, actor, ct)).ContainsKey(input.TargetRegistryId)
+                ? $"/Registries/Browse?id={input.TargetRegistryId}&repository={Uri.EscapeDataString(input.TargetRepository)}" : null;
+        }
+
+        return kind is not null && await RepositoryService.FindAsync(db, actor, input.TargetRegistryId, input.TargetRepository, ct) is { } id ? $"/Repositories/View?id={id}" : null;
     }
 
     /// <summary>Removes a copy from the list (not one that runs); false when it is not there or not the person's.</summary>

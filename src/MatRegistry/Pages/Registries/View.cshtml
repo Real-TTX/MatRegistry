@@ -4,7 +4,8 @@
     var r = Model.Registry;
     var hosted = r.Kind == RegistryKind.Hosted;
     ViewData["Title"] = r.Name;
-    ViewData["PageSub"] = r.Description ?? (hosted ? L["Registries.Sub.Hosted"].Value : r.Url);
+    ViewData["Tile"] = Ui.RegistryTile(r.Kind, "md-head-tile");
+    ViewData["PageSub"] = r.Description ?? (hosted ? L["Registries.Sub.Hosted"].Value : Ui.HostOf(r.Url));
     ViewData["NavKey"] = "registry-" + r.Id;
     ViewData["Crumbs"] = new List<(string, string?)> { (L["Registries.Title"].Value, "/Registries"), (r.Name, null) };
     var commands = new List<(string, string)> { (L["Overview.Login"].Value, $"docker login {Model.Host} -u {Model.UserName}") };
@@ -24,24 +25,34 @@
     }
 }
 
+@section HeadMeta {
+    <ul class="md-facts">
+        <li><partial name="_RegistryState" model="(r.Kind, r.IsActive, r.IsReachable, r.LastCheckResult)" /></li>
+        <li>@Ui.Icon(hosted ? "registry" : "link")@L[hosted ? "Registries.Kind.Hosted" : "Registries.Kind.Remote"]</li>
+        @if (!hosted)
+        {
+            <li>@Ui.Icon("cache")@L[r.ProxyEnabled ? "Registries.Kind.CacheOn" : "Registries.Kind.CacheOff"]</li>
+        }
+        <li>@Ui.Icon(r.Visibility == RegistryVisibility.Public ? "globe" : "lock")@L[r.Visibility == RegistryVisibility.Public ? "Registries.Public" : "Registries.Private"]</li>
+    </ul>
+}
+
 @if (!r.IsActive)
 {
     <div class="mat-alert mat-alert--warning" role="status">@Ui.Icon("alert")<div class="mat-alert__body">@L["Registries.Off.Text"]</div></div>
 }
 
-<div class="mat-cols">
-    <div class="mat-col-12 mat-col-lg-7">
+<div class="mat-cols md-cols">
+    <div class="mat-col-12 mat-col-lg-7 md-stack">
         @if (!hosted)
         {
             <section class="md-section">
-                <h2 class="md-section__title">@Ui.Icon("search")@L["Registries.Browse"]</h2>
-                <form class="mat-card" method="get" action="/Registries/Browse">
-                    <div class="mat-card__body mat-form">
-                        <input type="hidden" name="id" value="@r.Id" />
-                        <md-field name="repository" label="@L["Registries.Browse.Repository"]" placeholder="@(r.Url?.Contains("docker.io") == true ? "library/nginx" : "team/app")" mono autocomplete="off" required
-                                  hint="@L["Registries.Browse.Hint"]" />
-                        <div class="mat-btn-row mat-btn-row--plain"><button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("search")<span>@L["Registries.Browse.Open"]</span></button></div>
-                    </div>
+                <h2 class="md-section__title">@L["Registries.Browse"]</h2>
+                <form class="mat-card md-open" method="get" action="/Registries/Browse">
+                    <input type="hidden" name="id" value="@r.Id" />
+                    <label class="mat-sr-only" for="repository">@L["Registries.Browse.Repository"]</label>
+                    <div class="mat-input-icon">@Ui.Icon("box")<input class="mat-input mat-mono" id="repository" name="repository" required maxlength="255" placeholder="@(r.Url?.Contains("docker.io") == true ? "library/nginx" : "team/app")" autocomplete="off" autocapitalize="none" spellcheck="false" /></div>
+                    <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("search")<span>@L["Registries.Browse.Open"]</span></button>
                 </form>
 
                 @if (Model.RemoteError is { } error)
@@ -50,7 +61,7 @@
                 }
                 else if (Model.Catalog is null)
                 {
-                    <p class="md-muted">@L["Registries.Catalog.None"]</p>
+                    <p class="mat-muted md-hint">@L["Registries.Catalog.None"]</p>
                 }
                 else
                 {
@@ -61,18 +72,18 @@
                         }
                         else
                         {
-                            <md-table caption="@L["Registries.Catalog"]">
-                                <thead><tr><th scope="col">@L["Registries.Catalog"]</th><th scope="col"><span class="mat-sr-only">@L["Common.Actions"]</span></th></tr></thead>
-                                <tbody>
-                                    @foreach (var name in Model.Catalog)
-                                    {
-                                        <tr>
-                                            <td data-label="@L["Registries.Catalog"]"><a class="md-name md-path" href="/Registries/Browse?id=@r.Id&repository=@Uri.EscapeDataString(name)">@Ui.Icon("box")<span>@name</span></a></td>
-                                            <td class="mat-table__cell-actions"><div class="mat-table__actions"><a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Registries/Browse?id=@r.Id&repository=@Uri.EscapeDataString(name)" aria-label="@L["Common.OpenNamed", name]" data-tip="@L["Common.Open"]">@Ui.Icon("chevron-right")</a></div></td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </md-table>
+                            <ul class="mat-itemlist mat-itemlist--inset" aria-label="@L["Registries.Catalog"]">
+                                @foreach (var name in Model.Catalog)
+                                {
+                                    <li class="mat-item">
+                                        <a class="mat-item__main" href="/Registries/Browse?id=@r.Id&repository=@Uri.EscapeDataString(name)">
+                                            <span class="mat-item__lead">@Ui.Tile("box", "info")</span>
+                                            <span class="mat-item__body"><span class="mat-item__title">@name</span></span>
+                                            @Ui.Icon("chevron-right", "mat-item__chevron")
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
                         }
                         @if (Model.CatalogNext is not null || Model.After is not null)
                         {
@@ -92,40 +103,29 @@
             </section>
         }
 
-        <section class="md-section @(hosted ? "" : "md-mt")">
-            <h2 class="md-section__title">@Ui.Icon(hosted ? "box" : "cache")@L[hosted ? "Repositories.Title" : "Registries.Cached"]</h2>
+        <section class="md-section">
+            <div class="md-section__head">
+                <h2 class="md-section__title">@L[hosted ? "Repositories.Title" : "Registries.Cached"]</h2>
+                @if (Model.RepositoryCount > Model.Repositories.Count)
+                {
+                    <a class="md-section__more" href="/Repositories?registry=@r.Id">@L["Registries.AllRepositories", Model.RepositoryCount]@Ui.Icon("chevron-right")</a>
+                }
+            </div>
             @if (Model.Repositories.Count == 0)
             {
-                <div class="mat-empty mat-empty--framed">
-                    <span class="mat-empty__icon">@Ui.Icon("box")</span>
+                <div class="mat-card mat-empty">
+                    <span class="mat-empty__icon">@Ui.Icon(hosted ? "box" : "cache")</span>
                     <div class="mat-empty__title">@L[hosted ? "Repositories.Empty" : "Registries.Cached.Empty"]</div>
                     <p>@L[hosted ? "Registries.Repositories.EmptyText" : r.ProxyEnabled ? "Registries.Cached.EmptyText" : "Registries.Cached.Off"]</p>
                 </div>
             }
             else
             {
-                <md-table caption="@L["Repositories.Title"]">
-                    <thead><tr><th scope="col">@L["Repositories.Col.Name"]</th><th scope="col" class="mat-num">@L["Tags.Title"]</th><th scope="col" class="mat-num mat-hide-sm">@L["Repositories.Col.Size"]</th><th scope="col" class="mat-hide-md">@L["Repositories.Col.Pushed"]</th></tr></thead>
-                    <tbody>
-                        @foreach (var x in Model.Repositories)
-                        {
-                            <tr>
-                                <td data-label="@L["Repositories.Col.Name"]"><a class="md-name md-path" href="/Repositories/View?id=@x.Id">@Ui.Icon(hosted ? "box" : "cache")<span>@x.Name</span></a></td>
-                                <td data-label="@L["Tags.Title"]" class="mat-num mat-mono">@x.Tags</td>
-                                <td data-label="@L["Repositories.Col.Size"]" class="mat-num mat-mono mat-hide-sm">@Ui.Bytes(x.Size)</td>
-                                <td data-label="@L["Repositories.Col.Pushed"]" class="mat-mono mat-hide-md">@(x.LastPush is null ? "–" : Dates.Stamp(x.LastPush, Model.Zone))</td>
-                            </tr>
-                        }
-                    </tbody>
-                </md-table>
-                @if (Model.RepositoryCount > Model.Repositories.Count)
-                {
-                    <p><a href="/Repositories?registry=@r.Id">@L["Registries.AllRepositories", Model.RepositoryCount]</a></p>
-                }
+                <partial name="_RepositoryRows" model="(Model.Repositories, false, Model.Zone)" />
             }
         </section>
 
-        <div class="mat-btn-row md-mt">
+        <div class="mat-btn-row">
             @if (Model.IsAdmin)
             {
                 <a class="mat-btn mat-btn--primary" href="/Registries/Edit?id=@r.Id">@Ui.Icon("edit")<span>@L["Common.Edit"]</span></a>
@@ -133,14 +133,14 @@
             <a class="mat-btn mat-btn--secondary" href="/Registries">@Ui.Icon("back")<span>@L["Common.Back"]</span></a>
         </div>
     </div>
-    <div class="mat-col-12 mat-col-lg-5">
+    <div class="mat-col-12 mat-col-lg-5 md-stack">
         <div class="mat-card">
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
             <div class="mat-card__body">
                 <partial name="_Commands" model="commands" />
                 @if (!hosted && !r.ProxyEnabled)
                 {
-                    <p class="md-muted md-mt">@L["Registries.Cached.Off"]</p>
+                    <p class="mat-muted md-mt">@L["Registries.Cached.Off"]</p>
                 }
             </div>
         </div>
@@ -148,15 +148,12 @@
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("info")@L["Repositories.Facts"]</h2></div>
             <div class="mat-card__body">
                 <dl class="mat-kv">
-                    <dt>@L["Registries.Col.Kind"]</dt><dd>@L[hosted ? "Registries.Kind.Hosted" : "Registries.Kind.Remote"]@(r.ProxyEnabled ? " · " + L["Registries.Kind.Cache"].Value : "")</dd>
-                    <dt>@L["Registries.Visibility"]</dt><dd>@L[r.Visibility == RegistryVisibility.Public ? "Registries.Public" : "Registries.Private"]</dd>
                     <dt>@L["Registries.YourRole"]</dt><dd>@L["Roles." + (Model.IsAdmin ? "Admin" : Model.Role.ToString())]</dd>
                     @if (!hosted)
                     {
-                        <dt>@L["Registries.Url"]</dt><dd class="mat-mono md-path">@r.Url</dd>
+                        <dt>@L["Registries.Url"]</dt><dd><code class="md-value">@r.Url</code></dd>
                         <dt>@L["Registries.Username"]</dt><dd>@(string.IsNullOrEmpty(r.Username) ? L["Registries.Anonymous"].Value : r.Username)</dd>
-                        <dt>@L["Common.Status"]</dt>
-                        <dd>@L[r.IsReachable is true ? "Registries.Reachable" : r.IsReachable is false ? "Registries.Unreachable" : "Registries.Unchecked"]</dd>
+                        <dt>@L["Registries.LastCheck"]</dt><dd>@Ui.Ago(r.LastCheck, Model.Zone, L["Common.Never"].Value)</dd>
                     }
                     <dt>@L["Repositories.Title"]</dt><dd>@Model.RepositoryCount</dd>
                 </dl>

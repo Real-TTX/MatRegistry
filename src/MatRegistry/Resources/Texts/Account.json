@@ -13,7 +13,7 @@
   "Account.LockedOut": { "en": "Too many failed attempts. Please try again in a few minutes.", "de": "Zu viele Fehlversuche. Bitte in ein paar Minuten noch einmal versuchen." },
 
   "Account.Login.Title": { "en": "Sign in", "de": "Anmelden" },
-  "Account.Login.Welcome": { "en": "Welcome back to MatRegistry.", "de": "Willkommen zurück bei MatRegistry." },
+  "Account.Login.Welcome": { "en": "Push, pull and browse your images.", "de": "Images pushen, pullen und durchsuchen." },
   "Account.Login.Email.Required": { "en": "Please enter the email address.", "de": "Bitte die E-Mail-Adresse eingeben." },
   "Account.Login.Password.Required": { "en": "Please enter the password.", "de": "Bitte das Passwort eingeben." },
   "Account.Login.BothRequired": { "en": "Please enter email address and password.", "de": "Bitte E-Mail-Adresse und Passwort eingeben." },
@@ -39,5 +39,6 @@
   "Account.Register.ToLogin": { "en": "To the sign-in", "de": "Zur Anmeldung" },
   "Account.Register.Submit": { "en": "Create account", "de": "Konto erstellen" },
   "Account.Register.HaveAccount": { "en": "Already have an account?", "de": "Schon ein Konto?" },
-  "Account.Register.Welcome": { "en": "Welcome to MatRegistry! Try the quick add: “Buy milk tomorrow 5pm p1”.", "de": "Willkommen bei MatRegistry! Probiere die Schnelleingabe: „Milch kaufen morgen 17 Uhr p1“." }
+  "Account.Register.Welcome": { "en": "Welcome to MatRegistry!", "de": "Willkommen bei MatRegistry!" },
+  "Account.Login.Or": { "en": "or", "de": "oder" }
 }

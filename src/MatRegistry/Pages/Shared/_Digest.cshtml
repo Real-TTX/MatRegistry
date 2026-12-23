@@ -1,0 +1,7 @@
+@model (string Digest, string? Url)
+@* A digest in a table or a list: its first twelve digits on one line (the whole value is the tooltip) and a button that copies all of it. With an address it leads there. *@
+@{
+    var hex = RegistryNames.IsDigest(Model.Digest) ? RegistryNames.Hex(Model.Digest) : Model.Digest;
+    var text = hex.Length > 12 ? hex[..12] : hex;
+}
+<span class="md-digest">@if (Model.Url is { } url) { <a href="@url" title="@Model.Digest">@text</a> } else { <code title="@Model.Digest">@text</code> }<button type="button" class="md-digest__copy" data-copy="@Model.Digest" aria-label="@L["Common.CopyDigest"] @text" data-tip="@L["Common.CopyDigest"]">@Ui.Icon("copy")</button></span>

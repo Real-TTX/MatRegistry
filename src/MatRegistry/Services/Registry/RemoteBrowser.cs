@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MatRegistry.Services.Registry;
 
 /// <summary>A manifest of a remote registry as the page shows it.</summary>
-public sealed record RemoteManifest(string Digest, string MediaType, ManifestKind Kind, long Size, IReadOnlyList<Descriptor> Children, ImageConfig? Config, string Json);
+public sealed record RemoteManifest(string Digest, string MediaType, ManifestKind Kind, long Size, IReadOnlyList<Descriptor> Children, ImageConfig? Config, string? ConfigDigest, string Json);
 
 /// <summary>A remote registry the actor may browse: the registry, the role and the client's view of it.</summary>
 public sealed record RemoteAccess(Data.Registry Registry, AccessRole Role, UpstreamTarget Target);
@@ -68,7 +68,7 @@ public static class RemoteBrowser
         var children = doc.Kind == ManifestKind.Index ? doc.Manifests : doc.Children.ToList();
         var json = System.Text.Json.JsonSerializer.Serialize(System.Text.Json.JsonDocument.Parse(manifest.Content).RootElement,
             new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
-        return new RemoteManifest(manifest.Digest, doc.MediaType, doc.Kind, doc.Kind == ManifestKind.Image ? doc.DeclaredSize : doc.Manifests.Sum(m => m.Size), children, config, json);
+        return new RemoteManifest(manifest.Digest, doc.MediaType, doc.Kind, doc.Kind == ManifestKind.Image ? doc.DeclaredSize : doc.Manifests.Sum(m => m.Size), children, config, doc.Config?.Digest, json);
     }
 
     /// <summary>Deletes a manifest at the remote registry (Editor); the registry may refuse it, the message says why.</summary>

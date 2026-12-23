@@ -1,0 +1,18 @@
+@model LayerList
+@* The layers of an image: the step of the build each comes from, its digest to copy, and a bar as long as its share of the largest one. The config stands at the end. *@
+<ul class="mat-itemlist mat-itemlist--inset md-layers">
+    @foreach (var l in Model.Rows)
+    {
+        <li class="mat-item @(l.Present ? "" : "md-missing")">
+            <div class="mat-item__main md-layer">
+                <span class="md-layer__num" aria-hidden="true">@if (l.IsConfig) { @Ui.Icon("settings") } else { @l.Number }</span>
+                <div class="md-layer__body">
+                    <span class="md-layer__step @(l.Step is null ? "is-plain" : "")" title="@l.Step">@(l.Step ?? (l.IsConfig ? L["Manifest.Config"].Value : L["Manifest.Layer", l.Number].Value))</span>
+                    <span class="md-layer__meta"><partial name="_Digest" model="@((l.Digest, (string?)null))" /><span title="@l.MediaType">@Ui.MediaKind(l.MediaType)</span>@if (!l.Present) { <span>@L["Manifest.NotHere"]</span> }</span>
+                </div>
+                <span class="md-layer__size">@Ui.Bytes(l.Size)</span>
+                <span class="mat-meter mat-meter--sm md-layer__bar" aria-hidden="true"><span class="mat-meter__fill" data-value="@Ui.Percent(l.Size, Model.Largest)"></span></span>
+            </div>
+        </li>
+    }
+</ul>
