@@ -73,10 +73,10 @@
                     <dt>@L["System.Store"]</dt><dd class="md-path">@Model.StorePath</dd>
                     <dt>@L["Users.Title"]</dt><dd>@Model.Counts.Users</dd>
                     <dt>@L["Registries.Title"]</dt><dd>@Model.Counts.Registries</dd>
-                    <dt>@L["Repositories.Title"]</dt><dd>@Model.Counts.Repositories.ToString("N0")</dd>
-                    <dt>@L["Tags.Title"]</dt><dd>@Model.Counts.Tags.ToString("N0")</dd>
-                    <dt>@L["System.Manifests"]</dt><dd>@Model.Counts.Manifests.ToString("N0")</dd>
-                    <dt>@L["System.Blobs"]</dt><dd>@Model.Counts.Blobs.ToString("N0")</dd>
+                    <dt>@L["Repositories.Title"]</dt><dd>@Ui.Number(Model.Counts.Repositories)</dd>
+                    <dt>@L["Tags.Title"]</dt><dd>@Ui.Number(Model.Counts.Tags)</dd>
+                    <dt>@L["System.Manifests"]</dt><dd>@Ui.Number(Model.Counts.Manifests)</dd>
+                    <dt>@L["System.Blobs"]</dt><dd>@Ui.Number(Model.Counts.Blobs)</dd>
                     <dt>@L["System.Stored"]</dt><dd>@Ui.Bytes(Model.Counts.StoredBytes)</dd>
                     <dt>@L["System.Free"]</dt><dd>@(Model.FreeBytes < 0 ? "–" : Ui.Bytes(Model.FreeBytes))</dd>
                     <dt>@L["System.LastGc"]</dt><dd>@Ui.Ago(Model.Settings.LastGcDate, Model.Zone, L["Common.Never"].Value)@(Model.Settings.LastGcDate is null ? "" : " · " + Model.Settings.LastGcResult)</dd>

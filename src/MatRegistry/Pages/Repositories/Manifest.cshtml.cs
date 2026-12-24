@@ -16,6 +16,12 @@ public sealed class ManifestModel(AppDbContext db, BlobStore store, UpstreamClie
 
     [BindProperty(SupportsGet = true)] public string Digest { get; set; } = string.Empty;
 
+    /// <summary>The tag the page was opened from (a manifest may have several); the title and the pull command name it.</summary>
+    [BindProperty(SupportsGet = true)] public string? Tag { get; set; }
+
+    /// <summary>The tag to name: the one it was opened from, else the first; null for a manifest without a tag.</summary>
+    public string? Named => Tag is not null && Manifest.Tags.Contains(Tag) ? Tag : Manifest.Tags.Count > 0 ? Manifest.Tags[0] : null;
+
     public RepositoryDetail Repository { get; private set; } = null!;
 
     public ManifestDetail Manifest { get; private set; } = null!;

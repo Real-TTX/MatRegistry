@@ -36,7 +36,8 @@ public sealed class OverviewModel(AppDbContext db, InstanceService instance) : A
         var settings = await instance.SettingsAsync();
         Host = InstanceService.RegistryHost(settings.PublicUrl, Request);
         var editable = await RegistryAdmin.ChoicesAsync(db, actor, AccessRole.Editor, ct);
-        PushRegistry = editable.FirstOrDefault(r => r.Kind == RegistryKind.Hosted).Name;
+        var hosted = editable.Where(r => r.Kind == RegistryKind.Hosted).Select(r => r.Name).ToList();
+        PushRegistry = Numbers.Recent.Select(p => p.Repository.Registry).FirstOrDefault(hosted.Contains) ?? hosted.FirstOrDefault();
         var readable = await RegistryAdmin.ChoicesAsync(db, actor, AccessRole.Viewer, ct);
         CacheRegistry = await CacheOfAsync(readable.Where(r => r.Kind == RegistryKind.Remote).Select(r => r.Id).ToList());
         Tokens = (await AccessTokens.ListAsync(db, UserId, ct)).Count;

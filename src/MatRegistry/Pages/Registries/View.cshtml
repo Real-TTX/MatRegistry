@@ -115,7 +115,7 @@
             {
                 <div class="mat-card mat-empty">
                     <span class="mat-empty__icon">@Ui.Icon(hosted ? "box" : "cache")</span>
-                    <div class="mat-empty__title">@L[hosted ? "Repositories.Empty" : "Registries.Cached.Empty"]</div>
+                    <div class="mat-empty__title">@L[hosted ? "Repositories.Empty" : r.ProxyEnabled ? "Registries.Cached.Empty" : "Registries.Kind.CacheOff"]</div>
                     <p>@L[hosted ? "Registries.Repositories.EmptyText" : r.ProxyEnabled ? "Registries.Cached.EmptyText" : "Registries.Cached.Off"]</p>
                 </div>
             }
@@ -138,10 +138,6 @@
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
             <div class="mat-card__body">
                 <partial name="_Commands" model="commands" />
-                @if (!hosted && !r.ProxyEnabled)
-                {
-                    <p class="mat-muted md-mt">@L["Registries.Cached.Off"]</p>
-                }
             </div>
         </div>
         <div class="mat-card">

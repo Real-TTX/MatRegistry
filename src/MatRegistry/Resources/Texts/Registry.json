@@ -33,7 +33,7 @@
   "Search.Tags": { "en": "{0} tags", "de": "{0} Tags" },
 
   "Registries.Title": { "en": "Registries", "de": "Registries" },
-  "Registries.Sub": { "en": "Your own registries and the ones you are bound to", "de": "Deine eigenen Registries und die gebundenen" },
+  "Registries.Sub": { "en": "Kept here, or bound from somewhere else", "de": "Hier gespeichert oder von woanders gebunden" },
   "Registries.Sub.Hosted": { "en": "A registry MatRegistry serves", "de": "Eine Registry, die MatRegistry bereitstellt" },
   "Registries.One": { "en": "Registry", "de": "Registry" },
   "Registries.Many": { "en": "registries", "de": "Registries" },
@@ -174,7 +174,7 @@
   "Tags.DeleteConfirm": { "en": "Delete the tag {0}? The image stays by its digest until the garbage collection takes it.", "de": "Tag {0} löschen? Das Image bleibt über seinen Digest, bis die Speicherbereinigung es nimmt." },
   "Tags.Deleted": { "en": "Tag {0} deleted.", "de": "Tag {0} gelöscht." },
   "Tags.More": { "en": "{0} more", "de": "{0} weitere" },
-  "Tags.CopyPullShort": { "en": "Pull command", "de": "Pull-Befehl" },
+  "Tags.CopyPullShort": { "en": "Pull", "de": "Pull" },
 
   "Manifest.Title": { "en": "Manifest", "de": "Manifest" },
   "Manifest.Kind.Image": { "en": "An image", "de": "Ein Image" },
@@ -268,6 +268,7 @@
   "Copies.FailedTitle": { "en": "The copy did not work", "de": "Die Kopie hat nicht geklappt" },
   "Copies.Again": { "en": "Try again", "de": "Noch einmal" },
   "Copies.OpenImage": { "en": "Open the image", "de": "Image öffnen" },
+  "Copies.CopyTo": { "en": "Copy to …", "de": "Kopieren nach …" },
 
   "Tokens.Title": { "en": "Access tokens", "de": "Zugriffstokens" },
   "Tokens.Sub": { "en": "Passwords for docker login, one per machine or pipeline", "de": "Passwörter für docker login, eins pro Rechner oder Pipeline" },
@@ -304,6 +305,5 @@
   "Tokens.Deleted": { "en": "Token deleted.", "de": "Token gelöscht." },
   "Tokens.TooMany": { "en": "You have {0} tokens already; delete one first.", "de": "Du hast schon {0} Tokens; lösche zuerst eins." },
   "Tokens.HowTo": { "en": "Log Docker in", "de": "Docker anmelden" },
-  "Tokens.HowTo.Text": { "en": "Enter the token as the password.", "de": "Gib das Token als Passwort ein." },
   "Tokens.CreatedNow": { "en": "Copy the token now, it is shown only once.", "de": "Kopiere das Token jetzt, es wird nur einmal gezeigt." }
 }

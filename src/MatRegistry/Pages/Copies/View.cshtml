@@ -56,13 +56,13 @@
         {
             <p class="mat-muted md-hint">@L["Copies.WaitingText"]</p>
         }
-        else
+        else if (j.BlobsTotal > 0)
         {
             <dl class="md-numbers">
                 <div><dt>@L["Copies.Copied"]</dt><dd>@L["Copies.LayersOf", j.BlobsCopied, j.BlobsTotal]</dd></div>
                 <div><dt>@L["Copies.Skipped"]</dt><dd>@j.BlobsSkipped</dd></div>
                 <div><dt>@L["Copies.Transferred"]</dt><dd>@Ui.Bytes(j.BytesCopied)</dd></div>
-                <div><dt>@L["Copies.Duration"]</dt><dd>@Dates.Span((j.Finished ?? DateTime.UtcNow) - j.Created)</dd></div>
+                <div><dt>@L["Copies.Duration"]</dt><dd>@Dates.Span((j.Finished ?? DateTime.UtcNow) - (j.Started ?? j.Created))</dd></div>
             </dl>
         }
         @if (j.Digest is { } digest)

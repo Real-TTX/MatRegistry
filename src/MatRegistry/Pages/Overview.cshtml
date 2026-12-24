@@ -30,22 +30,22 @@
 {
     <div class="mat-stats md-stats">
         <a class="mat-stat @(away.Count > 0 ? "mat-stat--warning" : "")" href="/Registries">
-            <span class="mat-stat__label">@L["Registries.Title"]</span><span class="mat-stat__value">@n.Registries.ToString("N0")</span>
+            <span class="mat-stat__label">@L["Registries.Title"]</span><span class="mat-stat__value">@Ui.Number(n.Registries)</span>
             <span class="mat-stat__delta">@(away.Count > 0 ? L["Overview.Unreachable", string.Join(", ", away.Select(r => r.Name))] : L["Overview.HostedBound", n.Hosted, n.Bound])</span>
             @Ui.Icon("registry", "mat-stat__icon")
         </a>
         <a class="mat-stat" href="/Repositories">
-            <span class="mat-stat__label">@L["Repositories.Title"]</span><span class="mat-stat__value">@n.Repositories.ToString("N0")</span>
+            <span class="mat-stat__label">@L["Repositories.Title"]</span><span class="mat-stat__value">@Ui.Number(n.Repositories)</span>
             <span class="mat-stat__delta">@L["Overview.PushedWeek", n.PushedThisWeek]</span>
             @Ui.Icon("box", "mat-stat__icon")
         </a>
         <a class="mat-stat" href="/Repositories?sort=tags">
-            <span class="mat-stat__label">@L["Tags.Title"]</span><span class="mat-stat__value">@n.Tags.ToString("N0")</span>
+            <span class="mat-stat__label">@L["Tags.Title"]</span><span class="mat-stat__value">@Ui.Number(n.Tags)</span>
             <span class="mat-stat__delta">@L["Overview.TagsPer", (n.Repositories == 0 ? 0 : (double)n.Tags / n.Repositories).ToString("0.#", System.Globalization.CultureInfo.CurrentUICulture)]</span>
             @Ui.Icon("tag", "mat-stat__icon")
         </a>
         <a class="mat-stat" href="/Repositories?sort=pulls">
-            <span class="mat-stat__label">@L["Repositories.Col.Pulls"]</span><span class="mat-stat__value">@n.Pulls.ToString("N0")</span>
+            <span class="mat-stat__label">@L["Repositories.Col.Pulls"]</span><span class="mat-stat__value">@Ui.Number(n.Pulls)</span>
             <span class="mat-stat__delta">@(n.LastPull is null ? L["Overview.NoPull"] : L["Overview.LastPull", Dates.Ago(n.LastPull, Model.Zone)])</span>
             @Ui.Icon("download", "mat-stat__icon")
         </a>
@@ -118,7 +118,7 @@
                             <a class="mat-item__main" href="/Repositories/View?id=@r.Id">
                                 <span class="mat-item__lead">@Ui.RepositoryTile(r.Kind)</span>
                                 <span class="mat-item__body">
-                                    <span class="mat-item__title"><span class="md-registry">@r.Registry/</span>@r.Name</span>
+                                    <span class="mat-item__title">@Ui.RepositoryName(r.Registry, r.Name)</span>
                                     <span class="md-chips">@foreach (var t in p.NewestTags) {<span class="md-chip md-chip--tag">@t</span>}@if (r.Tags > p.NewestTags.Count) {<span class="md-chip md-chip--more">+@(r.Tags - p.NewestTags.Count)</span>}</span>
                                 </span>
                                 <span class="md-recent__end">@Ui.Ago(r.LastPush, Model.Zone)<span class="mat-muted">@(p.ImageSize > 0 ? Ui.Bytes(p.ImageSize) : "")</span></span>

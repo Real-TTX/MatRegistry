@@ -31,7 +31,7 @@ public sealed record TagCriteria(string? Search, string Sort, bool Descending, i
 public sealed record TagList(List<TagRow> Items, int Total, int Matching);
 
 /// <summary>One line of a manifest: a layer, the config, or a manifest of an index (with its platform and whether it is here).</summary>
-public sealed record ReferenceRow(ReferenceKind Kind, int Position, string Digest, string MediaType, long Size, string? Platform, bool Present);
+public sealed record ReferenceRow(ReferenceKind Kind, int Position, string Digest, string MediaType, long Size, string? Platform, bool Present, long ImageSize);
 
 public sealed record ReferrerRow(string Digest, string? ArtifactType, long Size, DateTime Created);
 
@@ -256,12 +256,13 @@ public static class RepositoryService
 
         var tags = await c.Db.Tags.AsNoTracking().Where(t => t.ManifestId == m.Id).OrderBy(t => t.Name).Select(t => t.Name).ToListAsync(ct);
         var childDigests = m.References.Where(r => r.Kind == ReferenceKind.Manifest).Select(r => r.Digest).ToList();
-        var presentManifests = await c.Db.Manifests.AsNoTracking().Where(x => x.RepositoryId == repositoryId && childDigests.Contains(x.Digest)).Select(x => x.Digest).ToListAsync(ct);
+        var children = await c.Db.Manifests.AsNoTracking().Where(x => x.RepositoryId == repositoryId && childDigests.Contains(x.Digest)).Select(x => new { x.Digest, x.TotalSize })
+            .ToDictionaryAsync(x => x.Digest, x => x.TotalSize, StringComparer.Ordinal, ct);
         var blobDigests = m.References.Where(r => r.Kind != ReferenceKind.Manifest).Select(r => r.Digest).ToList();
         var presentBlobs = await c.Db.RepositoryBlobs.AsNoTracking().Where(l => l.RepositoryId == repositoryId && blobDigests.Contains(l.Blob!.Digest)).Select(l => l.Blob!.Digest).ToListAsync(ct);
-        var present = presentManifests.Concat(presentBlobs).ToHashSet(StringComparer.Ordinal);
+        var present = children.Keys.Concat(presentBlobs).ToHashSet(StringComparer.Ordinal);
         var references = m.References.OrderBy(r => r.Position)
-            .Select(r => new ReferenceRow(r.Kind, r.Position, r.Digest, r.MediaType, r.Size, r.Platform, present.Contains(r.Digest))).ToList();
+            .Select(r => new ReferenceRow(r.Kind, r.Position, r.Digest, r.MediaType, r.Size, r.Platform, present.Contains(r.Digest), children.GetValueOrDefault(r.Digest))).ToList();
         var referrers = await c.Db.Manifests.AsNoTracking().Where(x => x.RepositoryId == repositoryId && x.SubjectDigest == digest).OrderByDescending(x => x.CreateDate)
             .Select(x => new ReferrerRow(x.Digest, x.ArtifactType, x.Size, x.CreateDate)).ToListAsync(ct);
 

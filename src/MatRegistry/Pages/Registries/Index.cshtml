@@ -65,12 +65,12 @@
                                 }
                             </span>
                         </td>
-                        <td data-label="@L["Repositories.Title"]" class="mat-num">@r.Repositories.ToString("N0")<span class="md-unit"> @L[r.Repositories == 1 ? "Repositories.One" : "Repositories.Many"]</span></td>
+                        <td data-label="@L["Repositories.Title"]" class="mat-num">@Ui.Number(r.Repositories)<span class="md-unit"> @L[r.Repositories == 1 ? "Repositories.One" : "Repositories.Many"]</span></td>
                         <td data-label="@L["Repositories.Col.Size"]" class="md-size-cell"><span class="md-size">@Ui.Bytes(r.Size)</span><span class="mat-meter mat-meter--sm mat-hide-sm" aria-hidden="true"><span class="mat-meter__fill @(r.Kind == RegistryKind.Remote ? "md-fill-info" : "")" data-value="@Ui.Percent(r.Size, largest)"></span></span></td>
                         <td data-label="@L["Common.Status"]"><partial name="_RegistryState" model="(r.Kind, r.IsActive, r.IsReachable, r.LastCheckResult)" /></td>
                         @if (Model.IsAdmin)
                         {
-                            <td class="mat-table__cell-actions">
+                            <td class="mat-table__cell-actions mat-hide-sm">
                                 <div class="mat-table__actions">
                                     <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Registries/Edit?id=@r.Id" aria-label="@L["Common.EditNamed", r.Name]" data-tip="@L["Common.Edit"]">@Ui.Icon("edit")</a>
                                 </div>

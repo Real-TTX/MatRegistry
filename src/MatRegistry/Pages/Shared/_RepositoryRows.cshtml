@@ -1,4 +1,4 @@
-@model (IReadOnlyList<RepositoryRow> Items, bool WithRegistry, string Zone)
+@model (List<RepositoryRow> Items, bool WithRegistry, string Zone)
 @* Repositories as rows (the list, the page of a registry): the tile says hosted or cache, then the name, how many tags, how large, when it was pushed and pulled. *@
 <md-table caption="@L["Repositories.Title"]">
     <thead>
@@ -18,7 +18,7 @@
                     <div class="mat-table__name">
                         @Ui.RepositoryTile(r.Kind)
                         <span class="md-row-text">
-                            <a class="md-row-link" href="/Repositories/View?id=@r.Id">@if (Model.WithRegistry) { <span class="md-registry">@r.Registry/</span> }@r.Name</a>
+                            <a class="md-row-link" href="/Repositories/View?id=@r.Id">@Ui.RepositoryName(Model.WithRegistry ? r.Registry : null, r.Name)</a>
                             @if (!string.IsNullOrEmpty(r.Description))
                             {
                                 <small class="md-clip">@r.Description</small>
@@ -30,10 +30,10 @@
                         </span>
                     </div>
                 </td>
-                <td data-label="@L["Tags.Title"]" class="mat-num">@r.Tags.ToString("N0")<span class="md-unit"> @L[r.Tags == 1 ? "Tags.One" : "Tags.Many"]</span></td>
+                <td data-label="@L["Tags.Title"]" class="mat-num">@Ui.Number(r.Tags)<span class="md-unit"> @L[r.Tags == 1 ? "Tags.One" : "Tags.Many"]</span></td>
                 <td data-label="@L["Repositories.Col.Size"]" class="mat-num">@Ui.Bytes(r.Size)</td>
                 <td data-label="@L["Repositories.Col.Pushed"]" class="mat-table__keep-label md-when">@Ui.Ago(r.LastPush, Model.Zone)</td>
-                <td data-label="@L["Repositories.LastPull"]" class="mat-table__keep-label md-when">@Ui.Ago(r.LastPull, Model.Zone)@if (r.Pulls > 0) { <small class="md-sub">@(r.Pulls == 1 ? L["Repositories.PullOne"] : L["Repositories.PullCount", r.Pulls.ToString("N0")])</small> }</td>
+                <td data-label="@L["Repositories.LastPull"]" class="mat-table__keep-label md-when">@Ui.Ago(r.LastPull, Model.Zone)@if (r.Pulls > 0) { <small class="md-sub">@(r.Pulls == 1 ? L["Repositories.PullOne"] : L["Repositories.PullCount", Ui.Number(r.Pulls)])</small> }</td>
             </tr>
         }
     </tbody>

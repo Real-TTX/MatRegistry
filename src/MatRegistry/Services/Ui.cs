@@ -36,9 +36,9 @@ public static partial class Ui
 
     public static bool IsColour(string? value) => value is not null && ColourRegex().IsMatch(value);
 
-    /// <summary>The logo of the menu and the sign-in: the mark of MatRegistry.</summary>
+    /// <summary>The mark at the head of the sign-in and the pages without a menu: the icon of MatRegistry.</summary>
     public static IHtmlContent Logo(string size = "md")
-        => new HtmlString($"<span class=\"mat-logo mat-logo--{size} md-logo\" role=\"img\" aria-label=\"{AppName}\"><svg class=\"mat-icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#mat-i-matregistry\"></use></svg></span>");
+        => new HtmlString($"<img class=\"md-mark md-mark--{size}\" src=\"/img/logo/matregistry-mark.svg\" alt=\"{AppName}\" width=\"64\" height=\"64\" />");
 
     /// <summary>The tinted tile before a name: what kind of thing it is. Tones of the toolkit: accent (kept here), info (another registry), ok, warn, error, or none (grey).</summary>
     public static IHtmlContent Tile(string icon, string? tone = null, string? extraClass = null)
@@ -46,6 +46,10 @@ public static partial class Ui
 
     /// <summary>The tile of a repository: a box of a registry MatRegistry serves, or what a cache keeps of another one.</summary>
     public static IHtmlContent RepositoryTile(RegistryKind kind, string? extraClass = null) => kind == RegistryKind.Hosted ? Tile("box", "accent", extraClass) : Tile("cache", "info", extraClass);
+
+    /// <summary>The name of a repository with its registry before it, quieter: <c>team/</c>web, without a space between them.</summary>
+    public static IHtmlContent RepositoryName(string? registry, string name)
+        => new HtmlString((registry is null ? string.Empty : $"<span class=\"md-registry\">{WebUtility.HtmlEncode(registry)}/</span>") + WebUtility.HtmlEncode(name));
 
     /// <summary>The tile of a registry: served here, or bound.</summary>
     public static IHtmlContent RegistryTile(RegistryKind kind, string? extraClass = null) => kind == RegistryKind.Hosted ? Tile("registry", "accent", extraClass) : Tile("link", "info", extraClass);
@@ -76,6 +80,9 @@ public static partial class Ui
         var last = mediaType[(mediaType.LastIndexOf('.') + 1)..];
         return last.StartsWith("v1+", StringComparison.Ordinal) ? last[3..] : last.Contains('/', StringComparison.Ordinal) ? last[(last.LastIndexOf('/') + 1)..] : last;
     }
+
+    /// <summary>A number for people, with the separators of the interface language: 1,293 or 1.293.</summary>
+    public static string Number(long value) => value.ToString("N0", CultureInfo.CurrentUICulture);
 
     /// <summary>A part of a whole in per cent, for a meter: something is never 0 (a sliver stays visible), and never more than 100.</summary>
     public static int Percent(long part, long whole) => part <= 0 || whole <= 0 ? 0 : Math.Clamp((int)Math.Round(100.0 * part / whole), 1, 100);

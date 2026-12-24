@@ -20,7 +20,10 @@
             {
                 <li>@Ui.Icon("server")@platform</li>
             }
-            <li>@Ui.Icon("hard-drive")@Ui.Bytes(m.Size)</li>
+            @if (!index)
+            {
+                <li>@Ui.Icon("hard-drive")@Ui.Bytes(m.Size)</li>
+            }
         </ul>
     }
 }
@@ -49,7 +52,6 @@ else if (m is not null)
                                         <a class="md-layer__step is-plain" href="/Registries/Remote?id=@reg.Id&repository=@Uri.EscapeDataString(Model.Repository)&reference=@Uri.EscapeDataString(c.Digest)">@(attestation ? L["Manifest.Attestation"].Value : c.Platform ?? L["Tags.UnknownPlatform"].Value)</a>
                                         <span class="md-layer__meta"><partial name="_Digest" model="@((c.Digest, (string?)null))" /></span>
                                     </div>
-                                    <span class="md-layer__size">@Ui.Bytes(c.Size)</span>
                                 </div>
                             </li>
                         }

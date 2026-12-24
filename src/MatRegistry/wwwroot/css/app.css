@@ -133,6 +133,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .md-facts li { display: inline-flex; align-items: center; gap: 6px; }
 .md-facts .mat-icon { color: var(--mat-text-faint); }
 
+.mat-meter__fill { display: block; }
+.md-mark { display: block; width: 40px; height: 40px; }
+.md-mark--lg { width: 64px; height: 64px; }
+
 /* a name in a row: the registry before it is quiet, the second line says what it is */
 .md-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .md-row-link { font-weight: 600; overflow-wrap: anywhere; }
@@ -153,8 +157,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .md-size-cell .mat-meter { display: block; max-width: 110px; margin-top: 5px; }
 .md-size { white-space: nowrap; }
 .mat-meter__fill.md-fill-info { background: var(--mat-info); }
-.md-tag { display: inline-flex; align-items: center; gap: var(--mat-space-2); }
-.md-tag .mat-icon { flex: none; color: var(--mat-accent-text); }
+.md-tag { display: inline-flex; align-items: center; }
+.md-tag .mat-icon { flex: none; margin-right: var(--mat-space-2); color: var(--mat-accent-text); }
 
 /* tags and platforms: calm chips that wrap */
 .md-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -246,7 +250,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .md-layer__size { color: var(--mat-text); font-size: var(--mat-fs-sm); white-space: nowrap; }
 .md-layer__bar.mat-meter { grid-column: 2 / -1; }
 .md-missing .md-layer { opacity: .7; }
-.md-fold > summary { display: flex; align-items: center; gap: var(--mat-space-2); font-weight: 600; }
+.md-fold > summary { gap: var(--mat-space-2); width: 100%; padding-inline: var(--mat-space-5); color: var(--mat-text); }
+.md-fold > summary > .mat-icon:first-child { color: var(--mat-accent-text); }
+.md-fold > .mat-accordion__body { padding-inline: var(--mat-space-5); }
 .md-fold > summary .mat-accordion__chev { margin-left: auto; }
 
 /* names and values (environment, labels): the name above, the value below, so nothing is squeezed */
@@ -257,7 +263,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* ---- Copies --------------------------------------------------------------------------------------------------------- */
 .md-result { min-width: 180px; max-width: 300px; color: var(--mat-text-muted); font-size: var(--mat-fs-sm); }
 .md-progress { display: flex; align-items: center; gap: var(--mat-space-2); white-space: nowrap; }
-.md-progress .mat-meter { flex: 1 1 auto; }
+.md-progress .mat-meter { flex: 1 1 auto; min-width: 72px; }
 .md-copy { display: grid; gap: var(--mat-space-5); }
 .md-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--mat-space-3); }
 .md-route__end { display: grid; justify-items: start; gap: 4px; }
@@ -280,7 +286,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* rows on a phone: a title line, then the facts on one line (the toolkit makes the card out of the table) */
 @media (max-width: 719px) {
   .md-unit { display: inline; }
-  .md-sub, .md-none { display: none; }
+  .md-sub, td:has(> .md-none:only-child) { display: none !important; }
+  .md-tag-cell ~ .mat-table__cell-actions .mat-table__actions { gap: 0 var(--mat-space-1); }
   .md-digest-cell { display: none !important; }
   .md-size-cell, .md-result { min-width: 0; max-width: none; }
   .md-facts { gap: var(--mat-space-1) var(--mat-space-3); }

@@ -3,12 +3,13 @@
 @{
     var r = Model.Repository;
     var m = Model.Manifest;
+    var tag = Model.Named;
     var index = m.Kind == ManifestKind.Index;
-    ViewData["Title"] = m.Tags.Count > 0 ? $"{r.Name}:{m.Tags[0]}" : $"{r.Name}@{RegistryNames.Hex(m.Digest)[..12]}";
+    ViewData["Title"] = tag is not null ? $"{r.Name}:{tag}" : $"{r.Name}@{RegistryNames.Hex(m.Digest)[..12]}";
     ViewData["Tile"] = Ui.Tile(index ? "layers" : m.ArtifactType is null ? "box" : "file", r.Kind == RegistryKind.Hosted ? "accent" : "info", "md-head-tile");
     ViewData["PageSub"] = L[index ? "Manifest.Kind.Index" : m.ArtifactType is null ? "Manifest.Kind.Image" : "Manifest.Kind.Artifact"].Value;
     ViewData["NavKey"] = "repositories";
-    ViewData["Crumbs"] = new List<(string, string?)> { (L["Repositories.Title"].Value, "/Repositories"), (r.FullName, $"/Repositories/View?id={r.Id}"), (m.Tags.Count > 0 ? m.Tags[0] : RegistryNames.Hex(m.Digest)[..12], null) };
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Repositories.Title"].Value, "/Repositories"), (r.FullName, $"/Repositories/View?id={r.Id}"), (tag ?? RegistryNames.Hex(m.Digest)[..12], null) };
     string Of(string digest) => $"/Repositories/Manifest?id={r.Id}&digest={Uri.EscapeDataString(digest)}";
 }
 @section HeadMeta {
@@ -26,7 +27,7 @@
     </ul>
 }
 
-<partial name="_CopyLine" model="@((L[m.Tags.Count > 0 ? "Repositories.Pull" : "Manifest.PullDigest"].Value, $"docker pull {Model.Host}/{r.FullName}{(m.Tags.Count > 0 ? ":" + m.Tags[0] : "@" + m.Digest)}"))" />
+<partial name="_CopyLine" model="@((L[tag is not null ? "Repositories.Pull" : "Manifest.PullDigest"].Value, $"docker pull {Model.Host}/{r.FullName}{(tag is not null ? ":" + tag : "@" + m.Digest)}"))" />
 
 <div class="mat-cols md-cols">
     <div class="mat-col-12 mat-col-lg-7 md-stack">
@@ -52,7 +53,7 @@
                                     }
                                     <span class="md-layer__meta"><partial name="_Digest" model="@((c.Digest, (string?)null))" />@if (!c.Present) { <span>@L["Manifest.NotHere"]</span> }</span>
                                 </div>
-                                <span class="md-layer__size">@Ui.Bytes(c.Size)</span>
+                                <span class="md-layer__size">@(c.ImageSize > 0 && !attestation ? Ui.Bytes(c.ImageSize) : "")</span>
                             </div>
                         </li>
                     }
@@ -156,6 +157,6 @@
     <input type="hidden" name="Digest" value="@m.Digest" />
     <md-buttons back="/Repositories/View?id=@r.Id" delete-handler="@(r.CanWrite ? "Delete" : null)" delete-label="@L["Manifest.Delete"]"
                 delete-confirm="@L[m.Tags.Count == 0 ? "Manifest.DeleteConfirm" : "Manifest.DeleteConfirmTags", string.Join(", ", m.Tags)]">
-        <a class="mat-btn mat-btn--primary" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(m.Tags.Count > 0 ? m.Tags[0] : m.Digest)">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a>
+        <a class="mat-btn mat-btn--primary" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(tag ?? m.Digest)">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a>
     </md-buttons>
 </form>

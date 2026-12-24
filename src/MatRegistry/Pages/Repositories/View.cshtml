@@ -12,13 +12,13 @@
 }
 @section HeadMeta {
     <ul class="md-facts">
-        <li>@Ui.Icon("tag")@r.Tags.ToString("N0") @L[r.Tags == 1 ? "Tags.One" : "Tags.Many"]</li>
+        <li>@Ui.Icon("tag")@Ui.Number(r.Tags) @L[r.Tags == 1 ? "Tags.One" : "Tags.Many"]</li>
         <li>@Ui.Icon("hard-drive")@Ui.Bytes(r.Size)</li>
         @if (r.LastPush is not null)
         {
             <li>@Ui.Icon("upload")@L["Repositories.Col.Pushed"] @Ui.Ago(r.LastPush, Model.Zone)</li>
         }
-        <li>@Ui.Icon("download")@(r.Pulls == 1 ? L["Repositories.PullOne"] : L["Repositories.PullCount", r.Pulls.ToString("N0")])@if (r.LastPull is not null) { <text>, @Ui.Ago(r.LastPull, Model.Zone)</text> }</li>
+        <li>@Ui.Icon("download")@(r.Pulls == 1 ? L["Repositories.PullOne"] : L["Repositories.PullCount", Ui.Number(r.Pulls)])@if (r.LastPull is not null) { <text>, @Ui.Ago(r.LastPull, Model.Zone)</text> }</li>
     </ul>
 }
 
@@ -58,7 +58,7 @@ else if (r.CanWrite && hosted)
                 <div class="mat-card__body">
                     <dl class="mat-kv">
                         <dt>@L["Registries.One"]</dt><dd><a href="/Registries/View?id=@r.RegistryId">@r.Registry</a> · @L[hosted ? "Registries.Kind.Hosted" : "Registries.Kind.Cache"]</dd>
-                        <dt>@L["Repositories.Manifests"]</dt><dd>@r.Manifests.ToString("N0")</dd>
+                        <dt>@L["Repositories.Manifests"]</dt><dd>@Ui.Number(r.Manifests)</dd>
                         <dt>@L["Repositories.Col.Size"]</dt><dd>@Ui.Bytes(r.Size)</dd>
                         <dt>@L["Repositories.Created"]</dt><dd>@Dates.Stamp(r.Created, Model.Zone)</dd>
                         <dt>@L["Repositories.Col.Pushed"]</dt><dd>@(r.LastPush is null ? "–" : Dates.Stamp(r.LastPush, Model.Zone))</dd>
@@ -95,7 +95,7 @@ else
                     @foreach (var t in Model.Tags.Items)
                     {
                         <tr>
-                            <td data-label="@L["Tags.Col"]" class="mat-table__primary md-tag-cell"><a class="md-row-link md-tag" href="/Repositories/Manifest?id=@r.Id&digest=@Uri.EscapeDataString(t.Digest)">@Ui.Icon("tag")<span>@t.Name</span></a></td>
+                            <td data-label="@L["Tags.Col"]" class="mat-table__primary md-tag-cell"><a class="md-row-link md-tag" href="/Repositories/Manifest?id=@r.Id&digest=@Uri.EscapeDataString(t.Digest)&tag=@Uri.EscapeDataString(t.Name)">@Ui.Icon("tag")<span>@t.Name</span></a></td>
                             <td data-label="@L["Tags.Platforms"]" class="md-platforms">
                                 @if (t.ArtifactType is not null)
                                 {
@@ -116,7 +116,7 @@ else
                             <td class="mat-table__cell-actions">
                                 <div class="mat-table__actions">
                                     <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" data-copy="docker pull @Model.Image(t.Name)" aria-label="@L["Tags.CopyPull", t.Name]" data-tip="@L["Tags.CopyPullShort"]">@Ui.Icon("terminal")</button>
-                                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(t.Name)" aria-label="@L["Copies.CopyNamed", t.Name]" data-tip="@L["Common.Copy"]">@Ui.Icon("copy")</a>
+                                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(t.Name)" aria-label="@L["Copies.CopyNamed", t.Name]" data-tip="@L["Copies.CopyTo"]">@Ui.Icon("copy")</a>
                                     @if (r.CanWrite)
                                     {
                                         <form method="post" asp-page-handler="DeleteTag" asp-route-id="@r.Id">
