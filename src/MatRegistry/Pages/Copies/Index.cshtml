@@ -19,7 +19,8 @@
     @if (Model.Items.Count == 0)
     {
         var first = Model.Toolbar.Total == 0;
-        <partial name="_Empty" model="@(new EmptyStateModel("copy", L[first ? "Copies.Empty" : "Lists.NoMatch"].Value, L[first ? "Copies.EmptyText" : "Lists.ChangeTools"].Value, first, "/Copies/New", L["Copies.New"].Value, Model.Toolbar.UrlReset()))" />
+        var (url, label) = Model.CanCopy ? ("/Copies/New", L["Copies.New"].Value) : Model.IsAdmin ? ("/Registries/Edit", L["Registries.New"].Value) : ((string?)null, (string?)null);
+        <partial name="_Empty" model="@(new EmptyStateModel("copy", L[first ? "Copies.Empty" : "Lists.NoMatch"].Value, L[first ? (Model.CanCopy ? "Copies.EmptyText" : "Copies.NoTarget") : "Lists.ChangeTools"].Value, first, url, label, Model.Toolbar.UrlReset()))" />
     }
     else
     {
@@ -68,7 +69,10 @@
         </md-table>
     }
     <partial name="_Pager" model="Model.Pager" />
-    <div class="mat-actions">
-        <a class="mat-btn mat-btn--primary" href="/Copies/New">@Ui.Icon("plus")<span>@L["Copies.New"]</span></a>
-    </div>
+    @if (Model.CanCopy && Model.Toolbar.Total > 0)
+    {
+        <div class="mat-actions">
+            <a class="mat-btn mat-btn--primary" href="/Copies/New">@Ui.Icon("plus")<span>@L["Copies.New"]</span></a>
+        </div>
+    }
 </div>

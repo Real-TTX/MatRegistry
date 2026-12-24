@@ -339,6 +339,37 @@ public sealed class RegistryApiTests : IAsyncLifetime
 
     private HttpClient Client() => _factory!.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
+    [DbFact]
+    public async Task The_overview_counts_a_shared_layer_once_and_names_the_newest_tags()
+    {
+        long archiveId = 0;
+        await WithAsync(async (db, services) => archiveId = await CreateRegistryAsync(db, services, "archive", RegistryVisibility.Private));
+        var client = await SignedInAsync("admin@example.com", _token);
+        await PushImageAsync(client, "team/app", "1.0");
+        await PushImageAsync(client, "team/app", "1.1");
+        await PushImageAsync(client, "archive/app", "1.0");
+
+        await WithAsync(async (db, _) =>
+        {
+            var actor = RegistryActor.ForPerson(_adminId, true, "admin");
+            var overview = await RepositoryService.OverviewAsync(db, actor, CancellationToken.None);
+            Assert.Equal((2, 2, 0, 2, 2, 3), (overview.Registries, overview.Hosted, overview.Bound, overview.Repositories, overview.PushedThisWeek, overview.Tags));
+            Assert.Equal(["archive", "team"], overview.ByRegistry.Select(r => r.Name).Order());
+            Assert.Equal(await db.Blobs.SumAsync(b => b.Size), overview.Size);
+            Assert.Equal(overview.ByRegistry.Sum(r => r.Size) - overview.Size, overview.Shared);
+            Assert.Empty(overview.Unreachable);
+            Assert.Equal("archive", overview.Recent[0].Repository.Registry);
+            Assert.Equal(["1.1", "1.0"], overview.Recent[1].NewestTags);
+            Assert.True(overview.Recent[1].ImageSize > 0);
+
+            // the way from a finished copy to its image: only what the actor may see
+            var input = new CopyInput(_teamId, "app", "1.0", archiveId, "app", "1.0");
+            Assert.StartsWith("/Repositories/View?id=", await CopyService.TargetUrlAsync(db, actor, input, CancellationToken.None), StringComparison.Ordinal);
+            Assert.Null(await CopyService.TargetUrlAsync(db, RegistryActor.Anonymous, input, CancellationToken.None));
+            Assert.Null(await CopyService.TargetUrlAsync(db, actor, input with { TargetRepository = "gone" }, CancellationToken.None));
+        });
+    }
+
     private Task<HttpResponseMessage> TokenResponseAsync(string user, string password)
     {
         var client = Client();

@@ -18,6 +18,11 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
 
     public bool Running => Items.Any(i => i.State is CopyState.Waiting or CopyState.Running);
 
+    /// <summary>Whether there is a registry the person may copy into; without one an administrator creates it first.</summary>
+    public bool CanCopy { get; private set; }
+
+    public bool IsAdmin => Me.IsAdmin;
+
     public string Zone => Me.TimeZone;
 
     public async Task OnGetAsync()
@@ -29,6 +34,7 @@ public sealed class IndexModel(AppDbContext db) : AppPageModel
         var page = ListQuery.Page(Request);
         var list = await CopyService.ListAsync(db, RegistryActor.ForUser(Me), new CopyCriteria(search, state, sort, desc, page, PageSize), HttpContext.RequestAborted);
         Items = list.Items;
+        CanCopy = (await RegistryAdmin.ChoicesAsync(db, RegistryActor.ForUser(Me), AccessRole.Editor, HttpContext.RequestAborted)).Count > 0;
         Toolbar = new ToolbarModel
         {
             Id = "copies",

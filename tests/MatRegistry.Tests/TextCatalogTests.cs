@@ -87,6 +87,8 @@ public sealed partial class TextCatalogTests
     [InlineData("Activity.Action.gc")]
     [InlineData("Copies.State.Running")]
     [InlineData("Copies.State.Failed")]
+    [InlineData("Landing.Bound.Title")]
+    [InlineData("Landing.Access.Text")]
     [InlineData("Tokens.Scope.PullPush")]
     [InlineData("About.Channel.Nightly")]
     public void Keys_built_at_run_time_exist(string key) => Assert.True(TextCatalog.Entries.ContainsKey(key), key);
