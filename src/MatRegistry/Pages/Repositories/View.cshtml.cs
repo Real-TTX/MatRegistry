@@ -10,7 +10,7 @@ namespace MatRegistry.Pages.Repositories;
 /// A repository in two tabs: Tags (the list of its tags with their platforms and sizes, search and sort above; an Editor deletes a tag) and General (the description,
 /// what it holds; an Editor deletes the whole repository). Above both the pull command of its newest tag.
 /// </summary>
-public sealed class ViewModel(AppDbContext db, InstanceService instance) : AppPageModel
+public sealed class ViewModel(AppDbContext db, InstanceService instance, MenuService menus) : AppPageModel
 {
     private const int PageSize = 25;
 
@@ -31,6 +31,9 @@ public sealed class ViewModel(AppDbContext db, InstanceService instance) : AppPa
     public PagerModel Pager { get; private set; } = null!;
 
     public string Host { get; private set; } = string.Empty;
+
+    /// <summary>Whether there is a registry the person may copy into; without one the page offers no copy.</summary>
+    public bool CanCopy { get; private set; }
 
     public string Zone => Me.TimeZone;
 
@@ -100,6 +103,7 @@ public sealed class ViewModel(AppDbContext db, InstanceService instance) : AppPa
         }
 
         Repository = repository;
+        CanCopy = (await menus.GetAsync()).CanCopy;
         Host = InstanceService.RegistryHost((await instance.SettingsAsync()).PublicUrl, Request);
         var search = ListQuery.Text(Request, "q");
         var sort = ListQuery.Text(Request, "sort") is "name" or "size" ? ListQuery.Text(Request, "sort")! : "pushed";

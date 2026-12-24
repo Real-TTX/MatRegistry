@@ -13,7 +13,7 @@
     @if (Model.Items.Count == 0)
     {
         var first = Model.Toolbar.Total == 0;
-        <partial name="_Empty" model="@(new EmptyStateModel("box", L[first ? "Repositories.Empty" : "Lists.NoMatch"].Value, L[first ? "Repositories.EmptyText" : "Lists.ChangeTools"].Value, first, first ? "/Overview" : null, L["Repositories.HowToPush"].Value, Model.Toolbar.UrlReset(), "terminal"))" />
+        <partial name="_Empty" model="@(new EmptyStateModel("box", L[first ? "Repositories.Empty" : "Lists.NoMatch"].Value, L[first ? Model.EmptyKey : "Lists.ChangeTools"].Value, first, Model.CanPush ? "/Overview" : Model.IsAdmin ? "/Registries/Edit" : null, L[Model.CanPush ? "Repositories.HowToPush" : "Registries.New"].Value, Model.Toolbar.UrlReset(), Model.CanPush ? "terminal" : "plus"))" />
     }
     else
     {

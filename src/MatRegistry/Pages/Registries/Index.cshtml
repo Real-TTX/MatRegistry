@@ -57,7 +57,7 @@
                                 <span class="mat-pill mat-pill--plain md-kind md-kind--@(r.Kind == RegistryKind.Hosted ? "hosted" : "bound")">@L[r.Kind == RegistryKind.Hosted ? "Registries.Kind.Hosted" : "Registries.Kind.Remote"]</span>
                                 @if (r.Kind == RegistryKind.Remote)
                                 {
-                                    <span class="md-flag @(r.ProxyEnabled ? "" : "is-off")">@Ui.Icon("cache")@L[r.ProxyEnabled ? "Registries.Kind.CacheOn" : "Registries.Kind.CacheOff"]</span>
+                                    <span class="md-flag">@Ui.Icon("cache")@L[r.ProxyEnabled ? "Registries.Kind.CacheOn" : "Registries.Kind.CacheOff"]</span>
                                 }
                                 else if (r.Visibility == RegistryVisibility.Public)
                                 {

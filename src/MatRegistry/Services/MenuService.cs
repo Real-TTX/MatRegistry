@@ -15,7 +15,7 @@ public sealed class MenuModel
     /// <summary>Copies of the person that wait or run.</summary>
     public int CopiesRunning { get; init; }
 
-    /// <summary>The person may copy into at least one registry.</summary>
+    /// <summary>The person may copy into at least one registry (that is switched on): without one no page offers a copy.</summary>
     public bool CanCopy { get; init; }
 }
 
@@ -72,7 +72,7 @@ public sealed class MenuService(AppDbContext db, CurrentUser me)
             Registries = [.. registries.Select(r => (r.Id, r.Name, r.Kind, r.Unreachable))],
             Repositories = await db.Repositories.CountAsync(r => ids.Contains(r.RegistryId) && r.Registry!.IsActive),
             CopiesRunning = await db.CopyJobs.CountAsync(j => j.UserId == me.RequiredId && (j.State == CopyState.Waiting || j.State == CopyState.Running)),
-            CanCopy = roles.Values.Any(r => r >= AccessRole.Editor),
+            CanCopy = registries.Any(r => roles[r.Id] >= AccessRole.Editor),
         };
         return _model;
     }

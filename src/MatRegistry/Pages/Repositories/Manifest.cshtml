@@ -40,21 +40,7 @@
                     {
                         var attestation = c.Platform == "unknown/unknown";
                         <li class="mat-item @(c.Present ? "" : "md-missing")">
-                            <div class="mat-item__main md-layer">
-                                <span class="md-layer__num" aria-hidden="true">@Ui.Icon(attestation ? "shield" : "server")</span>
-                                <div class="md-layer__body">
-                                    @if (c.Present)
-                                    {
-                                        <a class="md-layer__step is-plain" href="@Of(c.Digest)">@(attestation ? L["Manifest.Attestation"].Value : c.Platform ?? L["Tags.UnknownPlatform"].Value)</a>
-                                    }
-                                    else
-                                    {
-                                        <span class="md-layer__step is-plain">@(attestation ? L["Manifest.Attestation"].Value : c.Platform ?? L["Tags.UnknownPlatform"].Value)</span>
-                                    }
-                                    <span class="md-layer__meta"><partial name="_Digest" model="@((c.Digest, (string?)null))" />@if (!c.Present) { <span>@L["Manifest.NotHere"]</span> }</span>
-                                </div>
-                                <span class="md-layer__size">@(c.ImageSize > 0 && !attestation ? Ui.Bytes(c.ImageSize) : "")</span>
-                            </div>
+                            <partial name="_ManifestRow" model="@(new ManifestRowModel(attestation ? "shield" : "server", attestation ? L["Manifest.Attestation"].Value : c.Platform ?? L["Tags.UnknownPlatform"].Value, c.Digest, c.Present ? Of(c.Digest) : null, c.Present ? null : L["Manifest.NotHere"].Value, attestation ? 0 : c.ImageSize))" />
                         </li>
                     }
                 </ul>
@@ -81,14 +67,7 @@
                     @foreach (var x in m.Referrers)
                     {
                         <li class="mat-item">
-                            <div class="mat-item__main md-layer">
-                                <span class="md-layer__num" aria-hidden="true">@Ui.Icon("link")</span>
-                                <div class="md-layer__body">
-                                    <a class="md-layer__step is-plain" href="@Of(x.Digest)">@(x.ArtifactType ?? L["Tags.Artifact"].Value)</a>
-                                    <span class="md-layer__meta"><partial name="_Digest" model="@((x.Digest, (string?)null))" />@Ui.Ago(x.Created, Model.Zone)</span>
-                                </div>
-                                <span class="md-layer__size">@Ui.Bytes(x.Size)</span>
-                            </div>
+                            <partial name="_ManifestRow" model="@(new ManifestRowModel("link", x.ArtifactType ?? L["Tags.Artifact"].Value, x.Digest, Of(x.Digest), Dates.Ago(x.Created, Model.Zone), x.Size))" />
                         </li>
                     }
                 </ul>
@@ -157,6 +136,9 @@
     <input type="hidden" name="Digest" value="@m.Digest" />
     <md-buttons back="/Repositories/View?id=@r.Id" delete-handler="@(r.CanWrite ? "Delete" : null)" delete-label="@L["Manifest.Delete"]"
                 delete-confirm="@L[m.Tags.Count == 0 ? "Manifest.DeleteConfirm" : "Manifest.DeleteConfirmTags", string.Join(", ", m.Tags)]">
-        <a class="mat-btn mat-btn--primary" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(tag ?? m.Digest)">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a>
+        @if (Model.CanCopy)
+        {
+            <a class="mat-btn mat-btn--primary" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(tag ?? m.Digest)">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a>
+        }
     </md-buttons>
 </form>

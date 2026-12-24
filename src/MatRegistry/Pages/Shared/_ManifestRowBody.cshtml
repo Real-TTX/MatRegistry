@@ -1,0 +1,7 @@
+@model (ManifestRowModel Row, string Hex)
+<span class="md-layer__num" aria-hidden="true">@Ui.Icon(Model.Row.Icon)</span>
+<span class="md-layer__body">
+    <span class="md-layer__step is-plain">@Model.Row.Title</span>
+    <span class="md-layer__meta"><span class="md-digest" title="@Model.Row.Digest">@Model.Hex</span>@if (Model.Row.Note is { } note) { <span>@note</span> }</span>
+</span>
+<span class="md-layer__size">@(Model.Row.Size > 0 ? Ui.Bytes(Model.Row.Size) : "")</span>

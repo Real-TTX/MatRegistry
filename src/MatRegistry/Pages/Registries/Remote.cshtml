@@ -30,7 +30,7 @@
 
 @if (Model.Error is { } error)
 {
-    <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body">@error</div></div>
+    <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body"><partial name="_Failure" model="error" /></div></div>
     <div class="mat-btn-row"><a class="mat-btn mat-btn--secondary" href="@Model.BrowseUrl">@Ui.Icon("back")<span>@L["Common.Back"]</span></a></div>
 }
 else if (m is not null)
@@ -46,13 +46,7 @@ else if (m is not null)
                         {
                             var attestation = c.Platform == "unknown/unknown";
                             <li class="mat-item">
-                                <div class="mat-item__main md-layer">
-                                    <span class="md-layer__num" aria-hidden="true">@Ui.Icon(attestation ? "shield" : "server")</span>
-                                    <div class="md-layer__body">
-                                        <a class="md-layer__step is-plain" href="/Registries/Remote?id=@reg.Id&repository=@Uri.EscapeDataString(Model.Repository)&reference=@Uri.EscapeDataString(c.Digest)">@(attestation ? L["Manifest.Attestation"].Value : c.Platform ?? L["Tags.UnknownPlatform"].Value)</a>
-                                        <span class="md-layer__meta"><partial name="_Digest" model="@((c.Digest, (string?)null))" /></span>
-                                    </div>
-                                </div>
+                                <partial name="_ManifestRow" model="@(new ManifestRowModel(attestation ? "shield" : "server", attestation ? L["Manifest.Attestation"].Value : c.Platform ?? L["Tags.UnknownPlatform"].Value, c.Digest, $"/Registries/Remote?id={reg.Id}&repository={Uri.EscapeDataString(Model.Repository)}&reference={Uri.EscapeDataString(c.Digest)}"))" />
                             </li>
                         }
                     </ul>
@@ -94,7 +88,10 @@ else if (m is not null)
         <input type="hidden" name="digest" value="@m.Digest" />
         <md-buttons back="@Model.BrowseUrl" delete-handler="@(Model.Access.Role >= AccessRole.Editor ? "Delete" : null)" delete-label="@L["Registries.Remote.Delete"]"
                     delete-confirm="@L["Registries.Remote.DeleteConfirm", reg.Name]">
-            <a class="mat-btn mat-btn--primary" href="/Copies/New?source=@reg.Id&repository=@Uri.EscapeDataString(Model.Repository)&reference=@Uri.EscapeDataString(Model.Reference)">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a>
+            @if (Model.CanCopy)
+            {
+                <a class="mat-btn mat-btn--primary" href="/Copies/New?source=@reg.Id&repository=@Uri.EscapeDataString(Model.Repository)&reference=@Uri.EscapeDataString(Model.Reference)">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a>
+            }
         </md-buttons>
     </form>
 }

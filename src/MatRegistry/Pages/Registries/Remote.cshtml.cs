@@ -10,7 +10,7 @@ namespace MatRegistry.Pages.Registries;
 /// An image (a tag or a digest) of a remote registry as the registry has it now: its platforms or layers, its config, its JSON. It can be copied into another registry;
 /// an Editor of the remote registry deletes it there (many registries refuse that, and say so).
 /// </summary>
-public sealed class RemoteModel(AppDbContext db, BlobStore store, UpstreamClient upstream, RegistrySecrets secrets) : AppPageModel
+public sealed class RemoteModel(AppDbContext db, BlobStore store, UpstreamClient upstream, RegistrySecrets secrets, MenuService menus) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long Id { get; set; }
 
@@ -24,6 +24,9 @@ public sealed class RemoteModel(AppDbContext db, BlobStore store, UpstreamClient
 
     public string? Error { get; private set; }
 
+    /// <summary>Whether there is a registry the person may copy into; without one the page offers no copy.</summary>
+    public bool CanCopy { get; private set; }
+
     public string BrowseUrl => $"/Registries/Browse?id={Id}&repository={Uri.EscapeDataString(Repository)}";
 
     public async Task<IActionResult> OnGetAsync()
@@ -36,6 +39,7 @@ public sealed class RemoteModel(AppDbContext db, BlobStore store, UpstreamClient
         }
 
         Access = access;
+        CanCopy = (await menus.GetAsync()).CanCopy;
         if (!RegistryNames.IsName(Repository) || (!RegistryNames.IsTag(Reference) && !RegistryNames.IsDigest(Reference)))
         {
             return NotFound();

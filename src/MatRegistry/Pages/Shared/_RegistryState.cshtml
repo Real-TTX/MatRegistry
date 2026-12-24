@@ -10,7 +10,7 @@ else if (Model.Kind == RegistryKind.Hosted)
 }
 else if (Model.IsReachable is { } reachable)
 {
-    <span class="mat-pill mat-pill--@(reachable ? "ok" : "error")" title="@Model.Answer">@L[reachable ? "Registries.Reachable" : "Registries.Unreachable"]</span>
+    <span class="mat-pill mat-pill--@(reachable ? "ok" : "error")" title="@StoredTexts.Failure(Model.Answer).Text">@L[reachable ? "Registries.Reachable" : "Registries.Unreachable"]</span>
 }
 else
 {

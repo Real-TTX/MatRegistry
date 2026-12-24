@@ -10,7 +10,7 @@ namespace MatRegistry.Pages.Repositories;
 /// A manifest of a repository: its facts and tags, for an image its config (entrypoint, environment, ports, labels, the steps of the build) and layers, for an index the
 /// manifest of every platform, what refers to it (signatures, SBOMs), and its JSON. An Editor deletes it with every tag on it.
 /// </summary>
-public sealed class ManifestModel(AppDbContext db, BlobStore store, UpstreamClient upstream, RegistrySecrets secrets, InstanceService instance) : AppPageModel
+public sealed class ManifestModel(AppDbContext db, BlobStore store, UpstreamClient upstream, RegistrySecrets secrets, InstanceService instance, MenuService menus) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public long Id { get; set; }
 
@@ -28,6 +28,9 @@ public sealed class ManifestModel(AppDbContext db, BlobStore store, UpstreamClie
 
     public string Host { get; private set; } = string.Empty;
 
+    /// <summary>Whether there is a registry the person may copy into; without one the page offers no copy.</summary>
+    public bool CanCopy { get; private set; }
+
     public string Zone => Me.TimeZone;
 
     public async Task<IActionResult> OnGetAsync()
@@ -41,6 +44,7 @@ public sealed class ManifestModel(AppDbContext db, BlobStore store, UpstreamClie
         }
 
         Repository = repository;
+        CanCopy = (await menus.GetAsync()).CanCopy;
         Manifest = manifest;
         Host = InstanceService.RegistryHost((await instance.SettingsAsync()).PublicUrl, Request);
         return Page();

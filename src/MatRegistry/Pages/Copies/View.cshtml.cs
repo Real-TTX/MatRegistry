@@ -1,12 +1,13 @@
 using MatRegistry.Data;
 using MatRegistry.Localization;
+using MatRegistry.Services;
 using MatRegistry.Services.Registry;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MatRegistry.Pages.Copies;
 
 /// <summary>One copy: from where to where, how far it is (the page follows it while it runs), what came out of it. It can be removed from the list once it ended.</summary>
-public sealed class ViewModel(AppDbContext db) : AppPageModel
+public sealed class ViewModel(AppDbContext db, MenuService menus) : AppPageModel
 {
     [BindProperty(SupportsGet = true)] public Guid Token { get; set; }
 
@@ -16,6 +17,9 @@ public sealed class ViewModel(AppDbContext db) : AppPageModel
 
     /// <summary>Where the finished copy is: its repository here, or its page at the bound registry; null while there is none to open.</summary>
     public string? TargetUrl { get; private set; }
+
+    /// <summary>Whether there is a registry the person may copy into; without one the page offers no copy.</summary>
+    public bool CanCopy { get; private set; }
 
     public string Zone => Me.TimeZone;
 
@@ -27,6 +31,7 @@ public sealed class ViewModel(AppDbContext db) : AppPageModel
         }
 
         Job = job;
+        CanCopy = (await menus.GetAsync()).CanCopy;
         if (job.State == CopyState.Done)
         {
             TargetUrl = await CopyService.TargetUrlAsync(db, RegistryActor.ForUser(Me), job.Input, HttpContext.RequestAborted);

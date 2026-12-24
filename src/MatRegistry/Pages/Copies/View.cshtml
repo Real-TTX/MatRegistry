@@ -42,7 +42,7 @@
 
         @if (j.State == CopyState.Failed)
         {
-            <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body"><strong>@L["Copies.FailedTitle"]</strong> <span class="md-path">@j.Message</span></div></div>
+            <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body"><strong>@L["Copies.FailedTitle"]</strong> <partial name="_Failure" model="@(j.Message ?? string.Empty)" /></div></div>
         }
         else
         {
@@ -75,7 +75,7 @@
 <form method="post" novalidate>
     <input type="hidden" name="Token" value="@j.Token" />
     <md-buttons back="/Copies" delete-handler="@(Model.Running ? null : "Delete")" delete-label="@L["Copies.Delete"]" delete-confirm="@L["Copies.DeleteConfirm"]">
-        @if (j.State == CopyState.Failed)
+        @if (j.State == CopyState.Failed && Model.CanCopy)
         {
             <a class="mat-btn mat-btn--primary" href="@again">@Ui.Icon("refresh")<span>@L["Copies.Again"]</span></a>
         }

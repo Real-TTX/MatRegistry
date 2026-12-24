@@ -55,12 +55,12 @@ public sealed class ButtonRowTagHelper : TagHelper
         var extra = (await output.GetChildContentAsync()).GetContent();
         output.TagName = null;
         var sb = new StringBuilder("<div class=\"mat-btn-row md-btn-row\">");
-        if (Save is not null)
+        if (!string.IsNullOrEmpty(Save)) // Razor passes "" for save="@(null)"
         {
             sb.Append($"<button type=\"submit\" class=\"mat-btn mat-btn--primary\">{Ui.Icon(SaveIcon)}<span>{E(Save)}</span></button>");
         }
 
-        if (Back is not null)
+        if (!string.IsNullOrEmpty(Back))
         {
             sb.Append($"<a class=\"mat-btn mat-btn--secondary md-btn-collapse\" href=\"{E(Back)}\" aria-label=\"{E(BackLabel)}\" data-tip=\"{E(BackLabel)}\">{Ui.Icon("back")}<span>{E(BackLabel)}</span></a>");
         }

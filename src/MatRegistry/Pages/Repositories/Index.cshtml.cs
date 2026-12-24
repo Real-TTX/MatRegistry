@@ -19,6 +19,14 @@ public sealed class IndexModel(AppDbContext db, MenuService menus) : AppPageMode
 
     public bool CanCopy { get; private set; }
 
+    /// <summary>Whether there is a hosted registry the person may push to: only then the empty list leads to the commands.</summary>
+    public bool CanPush { get; private set; }
+
+    public bool IsAdmin => Me.IsAdmin;
+
+    /// <summary>What to do when there is no repository at all: for those who may push, who may only pull, and who have no registry yet.</summary>
+    public string EmptyKey { get; private set; } = "Repositories.EmptyText";
+
     public string Zone => Me.TimeZone;
 
     public async Task OnGetAsync()
@@ -36,6 +44,8 @@ public sealed class IndexModel(AppDbContext db, MenuService menus) : AppPageMode
         Items = list.Items;
         CanCopy = (await menus.GetAsync()).CanCopy;
         var registries = await RegistryAdmin.ChoicesAsync(db, actor, AccessRole.Viewer, ct);
+        CanPush = (await RegistryAdmin.ChoicesAsync(db, actor, AccessRole.Editor, ct)).Exists(r => r.Kind == RegistryKind.Hosted);
+        EmptyKey = CanPush ? "Repositories.EmptyText" : IsAdmin ? "Repositories.EmptyText.Admin" : registries.Count > 0 ? "Repositories.EmptyText.Viewer" : "Repositories.EmptyText.Ask";
 
         Toolbar = new ToolbarModel
         {

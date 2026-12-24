@@ -6,12 +6,20 @@
     ViewData["NavKey"] = "overview";
     var n = Model.Numbers;
     var login = $"docker login {Model.Host} -u {Model.UserName}";
-    var push = Model.PushRegistry ?? "team";
-    var commands = new List<(string, string)> { (L["Overview.Login"].Value, login) };
-    if (Model.PushRegistry is not null)
+    var push = new List<(string, string)>();
+    if (Model.PushRegistry is { } target)
     {
-        commands.Add((L["Overview.Push"].Value, $"docker tag myapp:1.0 {Model.Host}/{push}/myapp:1.0"));
-        commands.Add((string.Empty, $"docker push {Model.Host}/{push}/myapp:1.0"));
+        push.Add((L["Overview.Push"].Value, $"docker tag myapp:1.0 {Model.Host}/{target}/myapp:1.0"));
+        push.Add((string.Empty, $"docker push {Model.Host}/{target}/myapp:1.0"));
+    }
+
+    // with nothing here yet the third step shows how to sign in and push (once there is a registry to push to), so the card "With Docker" leaves that out
+    var firstRun = n.Repositories == 0;
+    var commands = new List<(string, string)>();
+    if (!firstRun || push.Count == 0)
+    {
+        commands.Add((L["Overview.Login"].Value, login));
+        commands.AddRange(push);
     }
 
     if (Model.CacheRegistry is { } cache)
@@ -19,7 +27,6 @@
         commands.Add((L["Overview.PullCache"].Value, $"docker pull {Model.Host}/{cache}/nginx:latest"));
     }
 
-    var firstRun = n.Recent.Count == 0;
     var away = n.Unreachable.ToList();
     var top = n.ByRegistry.Where(r => r.Size > 0).Take(5).ToList();
     var others = n.ByRegistry.Where(r => r.Size > 0).Skip(5).ToList();
@@ -69,8 +76,8 @@
             <li class="md-step @(hasRegistry ? "is-done" : "is-next")">
                 <span class="md-step__num" aria-hidden="true">@if (hasRegistry) { @Ui.Icon("check") } else { @("1") }</span>
                 <div class="md-step__body">
-                    <h3>@L["Overview.First.Registry"]@if (hasRegistry) { <span class="mat-sr-only"> (@L["Overview.First.Done"])</span> }</h3>
-                    <p>@L[Model.IsAdmin || hasRegistry ? "Overview.First.Registry.Text" : "Overview.First.Registry.Ask"]</p>
+                    <h3>@L[Model.IsAdmin || hasRegistry ? "Overview.First.Registry" : "Overview.First.Access"]@if (hasRegistry) { <span class="mat-sr-only"> (@L["Overview.First.Done"])</span> }</h3>
+                    <p>@L[Model.IsAdmin || hasRegistry ? "Overview.First.Registry.Text" : n.Registries > 0 ? "Overview.First.Access.Role" : "Overview.First.Registry.Ask"]</p>
                     @if (!hasRegistry && Model.IsAdmin)
                     {
                         <a class="mat-btn mat-btn--primary" href="/Registries/Edit">@Ui.Icon("plus")<span>@L["Registries.New"]</span></a>
@@ -92,42 +99,52 @@
                 <span class="md-step__num" aria-hidden="true">3</span>
                 <div class="md-step__body">
                     <h3>@L["Overview.First.Push"]</h3>
-                    <p>@L["Overview.First.Push.Text"]</p>
-                    <partial name="_Commands" model="@(new List<(string, string)> { (string.Empty, login), (string.Empty, $"docker tag myapp:1.0 {Model.Host}/{push}/myapp:1.0"), (string.Empty, $"docker push {Model.Host}/{push}/myapp:1.0") })" />
+                    @if (hasRegistry)
+                    {
+                        <p>@L["Overview.First.Push.Text"]</p>
+                        <partial name="_Commands" model="@(push.Select(p => (string.Empty, p.Item2)).Prepend((string.Empty, login)).ToList())" />
+                    }
+                    else
+                    {
+                        <p>@L["Overview.First.Push.Later"]</p>
+                    }
                 </div>
             </li>
         </ol>
     </section>
+    @if (Model.CacheRegistry is not null)
+    {
+        <section class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
+            <div class="mat-card__body"><partial name="_Commands" model="commands" /></div>
+        </section>
+    }
 }
-
-@if (!firstRun || sum > 0)
+else
 {
     <div class="mat-cols md-cols">
-        @if (!firstRun)
-        {
-            <section class="mat-col-12 mat-col-lg-7 md-section" aria-labelledby="md-recent">
-                <div class="md-section__head">
-                    <h2 class="md-section__title" id="md-recent">@L["Overview.Recent"]</h2>
-                    <a class="md-section__more" href="/Repositories?sort=pushed">@L["Common.ShowAll"]@Ui.Icon("chevron-right")</a>
-                </div>
-                <ul class="mat-itemlist mat-itemlist--inset md-recent">
-                    @foreach (var p in n.Recent)
-                    {
-                        var r = p.Repository;
-                        <li class="mat-item">
-                            <a class="mat-item__main" href="/Repositories/View?id=@r.Id">
-                                <span class="mat-item__lead">@Ui.RepositoryTile(r.Kind)</span>
-                                <span class="mat-item__body">
-                                    <span class="mat-item__title">@Ui.RepositoryName(r.Registry, r.Name)</span>
-                                    <span class="md-chips">@foreach (var t in p.NewestTags) {<span class="md-chip md-chip--tag">@t</span>}@if (r.Tags > p.NewestTags.Count) {<span class="md-chip md-chip--more">+@(r.Tags - p.NewestTags.Count)</span>}</span>
-                                </span>
-                                <span class="md-recent__end">@Ui.Ago(r.LastPush, Model.Zone)<span class="mat-muted">@(p.ImageSize > 0 ? Ui.Bytes(p.ImageSize) : "")</span></span>
-                            </a>
-                        </li>
-                    }
-                </ul>
-            </section>
-        }
+        <section class="mat-col-12 mat-col-lg-7 md-section" aria-labelledby="md-recent">
+            <div class="md-section__head">
+                <h2 class="md-section__title" id="md-recent">@L[n.RecentArePulls ? "Overview.RecentPulls" : "Overview.Recent"]</h2>
+                <a class="md-section__more" href="/Repositories?sort=@(n.RecentArePulls ? "pulls" : "pushed")">@L["Common.ShowAll"]@Ui.Icon("chevron-right")</a>
+            </div>
+            <ul class="mat-itemlist mat-itemlist--inset md-recent">
+                @foreach (var p in n.Recent)
+                {
+                    var r = p.Repository;
+                    <li class="mat-item">
+                        <a class="mat-item__main" href="/Repositories/View?id=@r.Id">
+                            <span class="mat-item__lead">@Ui.RepositoryTile(r.Kind)</span>
+                            <span class="mat-item__body">
+                                <span class="mat-item__title md-recent__name" title="@r.FullName"><span class="md-registry"><span class="md-recent__registry">@r.Registry</span>/</span>@r.Name</span>
+                                <span class="md-chips">@foreach (var t in p.NewestTags) {<span class="md-chip md-chip--tag" title="@t">@t</span>}@if (r.Tags > p.NewestTags.Count) {<span class="md-chip md-chip--more">+@(r.Tags - p.NewestTags.Count)</span>}</span>
+                            </span>
+                            <span class="md-recent__end">@Ui.Ago(n.RecentArePulls ? r.LastPull : r.LastPush, Model.Zone)<span class="mat-muted">@(p.ImageSize > 0 ? Ui.Bytes(p.ImageSize) : "")</span></span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
         <div class="mat-col-12 mat-col-lg-5 md-stack">
             <section class="mat-card">
                 <div class="mat-card__body md-space">
@@ -169,18 +186,15 @@
                     }
                 </div>
             </section>
-            @if (!firstRun)
-            {
-                <section class="mat-card">
-                    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
-                    <div class="mat-card__body">
-                        <partial name="_Commands" model="commands" />
-                        <div class="mat-btn-row">
-                            <a class="mat-btn mat-btn--secondary" href="/Account/Tokens@(Model.Tokens == 0 ? "/Edit" : "")">@Ui.Icon("key")<span>@L[Model.Tokens == 0 ? "Tokens.New" : "Tokens.Title"]@(Model.Tokens > 0 ? $" ({Model.Tokens})" : "")</span></a>
-                        </div>
+            <section class="mat-card">
+                <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
+                <div class="mat-card__body">
+                    <partial name="_Commands" model="commands" />
+                    <div class="mat-btn-row">
+                        <a class="mat-btn mat-btn--secondary" href="/Account/Tokens@(Model.Tokens == 0 ? "/Edit" : "")">@Ui.Icon("key")<span>@L[Model.Tokens == 0 ? "Tokens.New" : "Tokens.Title"]@(Model.Tokens > 0 ? $" ({Model.Tokens})" : "")</span></a>
                     </div>
-                </section>
-            }
+                </div>
+            </section>
         </div>
     </div>
 }

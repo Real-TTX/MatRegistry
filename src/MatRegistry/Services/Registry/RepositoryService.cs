@@ -68,6 +68,9 @@ public sealed record Overview(int Registries, int Hosted, int Repositories, int 
 {
     public int Bound => Registries - Hosted;
 
+    /// <summary><see cref="Recent"/> holds what was pulled last, because nothing was ever pushed into a registry of this person (they only use caches).</summary>
+    public bool RecentArePulls => Recent.Count > 0 && Recent.TrueForAll(p => p.Repository.LastPush is null);
+
     public long Shared => Math.Max(0, ByRegistry.Sum(r => r.Size) - Size);
 
     public IEnumerable<RegistryShare> Unreachable => ByRegistry.Where(r => r.IsReachable is false);
@@ -134,17 +137,22 @@ public static class RepositoryService
             await repositories.CountAsync(ct),
             await repositories.CountAsync(r => r.LastPushDate >= weekAgo, ct),
             await db.Tags.CountAsync(t => ids.Contains(t.Repository!.RegistryId) && t.Repository.Registry!.IsActive, ct),
-            await db.Blobs.Where(b => db.RepositoryBlobs.Any(l => l.BlobId == b.Id && ids.Contains(l.Repository!.RegistryId))).SumAsync(b => (long?)b.Size, ct) ?? 0,
+            await db.Blobs.Where(b => db.RepositoryBlobs.Any(l => l.BlobId == b.Id && ids.Contains(l.Repository!.RegistryId) && l.Repository.Registry!.IsActive)).SumAsync(b => (long?)b.Size, ct) ?? 0,
             await repositories.SumAsync(r => (long?)r.PullCount, ct) ?? 0,
             await repositories.MaxAsync(r => r.LastPullDate, ct),
             await RecentAsync(db, repositories, ct),
             [.. shares.OrderByDescending(r => r.Size).ThenBy(r => r.Name, StringComparer.Ordinal)]);
     }
 
-    /// <summary>The repositories pushed to last, each with its three newest tags.</summary>
+    /// <summary>The repositories pushed to last, each with its three newest tags; where nothing was ever pushed (only caches) the ones pulled last.</summary>
     private static async Task<List<RecentPush>> RecentAsync(AppDbContext db, IQueryable<Repository> repositories, CancellationToken ct)
     {
         var rows = await Project(db, repositories.Where(r => r.LastPushDate != null).OrderByDescending(r => r.LastPushDate).Take(6)).ToListAsync(ct);
+        if (rows.Count == 0)
+        {
+            rows = await Project(db, repositories.OrderByDescending(r => r.LastPullDate ?? r.CreateDate).Take(6)).ToListAsync(ct); // only caches: nobody pushes into those
+        }
+
         var ids = rows.Select(r => r.Id).ToList();
         var tags = await db.Repositories.AsNoTracking().Where(r => ids.Contains(r.Id))
             .SelectMany(r => db.Tags.Where(t => t.RepositoryId == r.Id).OrderByDescending(t => t.UpdateDate).ThenByDescending(t => t.Id).Take(3)

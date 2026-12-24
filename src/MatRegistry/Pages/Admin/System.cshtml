@@ -79,7 +79,7 @@
                     <dt>@L["System.Blobs"]</dt><dd>@Ui.Number(Model.Counts.Blobs)</dd>
                     <dt>@L["System.Stored"]</dt><dd>@Ui.Bytes(Model.Counts.StoredBytes)</dd>
                     <dt>@L["System.Free"]</dt><dd>@(Model.FreeBytes < 0 ? "–" : Ui.Bytes(Model.FreeBytes))</dd>
-                    <dt>@L["System.LastGc"]</dt><dd>@Ui.Ago(Model.Settings.LastGcDate, Model.Zone, L["Common.Never"].Value)@(Model.Settings.LastGcDate is null ? "" : " · " + Model.Settings.LastGcResult)</dd>
+                    <dt>@L["System.LastGc"]</dt><dd>@Ui.Ago(Model.Settings.LastGcDate, Model.Zone, L["Common.Never"].Value)@(Model.Settings.LastGcDate is null ? "" : " · " + StoredTexts.Collection(Model.Settings.LastGcResult))</dd>
                     <dt>@L["System.Mail"]</dt><dd>@(Model.MailText ?? L["System.Mail.Off"].Value)</dd>
                 </dl>
             </div>

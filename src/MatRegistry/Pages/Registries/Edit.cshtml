@@ -80,7 +80,7 @@
                         <dt>@L["Registries.CheckedAt"]</dt><dd>@Ui.Ago(s.LastCheck, Model.Zone, L["Common.Never"].Value)</dd>
                         @if (!string.IsNullOrEmpty(s.LastCheckResult))
                         {
-                            <dt>@L["Registries.Answer"]</dt><dd class="md-path">@s.LastCheckResult</dd>
+                            <dt>@L["Registries.Answer"]</dt><dd class="md-path"><partial name="_Failure" model="s.LastCheckResult" /></dd>
                         }
                     </dl>
                 </div>

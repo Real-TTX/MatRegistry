@@ -1,0 +1,10 @@
+@model string
+@* Why something with another registry failed: a sentence for people; what the registry or the network said word for word is one click away. *@
+@{
+    var (text, raw) = StoredTexts.Failure(Model);
+}
+<span class="md-path">@text</span>
+@if (raw is not null)
+{
+    <details class="md-full"><summary>@L["Common.Details"]</summary><code>@raw</code></details>
+}

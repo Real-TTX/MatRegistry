@@ -20,7 +20,7 @@
                 @foreach (var a in Model.Items)
                 {
                     <tr>
-                        <td data-label="@L["Activity.Col.What"]" class="mat-table__primary"><div class="mat-table__name">@Ui.ActivityTile(a.Action)<span class="md-row-text"><span class="md-row-link">@L["Activity.Action." + a.Action]</span>@if (!string.IsNullOrEmpty(a.Detail)) { <small class="md-clip" title="@a.Detail">@a.Detail</small> }</span></div></td>
+                        <td data-label="@L["Activity.Col.What"]" class="mat-table__primary"><div class="mat-table__name">@Ui.ActivityTile(a.Action)<span class="md-row-text"><span class="md-row-link">@L["Activity.Action." + a.Action]</span>@if (StoredTexts.ActivityDetail(a.Action, a.Detail) is { } detail) { <small class="md-clip" title="@detail">@detail</small> }</span></div></td>
                         <td data-label="@L["Activity.Col.Item"]" class="md-path">
                             @if (a.RepositoryId is { } repo)
                             {

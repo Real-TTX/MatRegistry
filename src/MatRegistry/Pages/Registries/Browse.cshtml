@@ -11,7 +11,7 @@
 
 @if (Model.Error is { } error)
 {
-    <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body">@error</div></div>
+    <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body"><partial name="_Failure" model="error" /></div></div>
 }
 
 <div class="mat-list">

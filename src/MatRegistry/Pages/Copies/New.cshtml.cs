@@ -35,7 +35,7 @@ public sealed class NewModel(AppDbContext db, CopyQueue queue) : AppPageModel
         await LoadAsync();
         if (Targets.Count == 0)
         {
-            FlashError(Text.T("Copies.NoTarget"));
+            FlashError(Text.T(Me.IsAdmin ? "Copies.NoTarget.Admin" : "Copies.NoTarget"));
             return LocalRedirect("/Copies");
         }
 

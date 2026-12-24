@@ -1,0 +1,16 @@
+@model ManifestRowModel
+@* A manifest that belongs to another one (a platform of an index, a signature): the whole row opens it, the button at its end copies its digest. *@
+@{
+    var hex = RegistryNames.IsDigest(Model.Digest) ? RegistryNames.Hex(Model.Digest)[..12] : Model.Digest;
+}
+<div class="mat-item__row">
+    @if (Model.Url is { } url)
+    {
+        <a class="mat-item__main md-layer" href="@url"><partial name="_ManifestRowBody" model="(Model, hex)" /></a>
+    }
+    else
+    {
+        <div class="mat-item__main md-layer"><partial name="_ManifestRowBody" model="(Model, hex)" /></div>
+    }
+    <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon md-item-action" data-copy="@Model.Digest" aria-label="@L["Common.CopyDigest"] @hex" data-tip="@L["Common.CopyDigest"]" data-tip-align="end">@Ui.Icon("copy")</button>
+</div>

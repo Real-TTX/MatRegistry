@@ -370,6 +370,50 @@ public sealed class RegistryApiTests : IAsyncLifetime
         });
     }
 
+    [DbFact]
+    public async Task A_registry_that_is_switched_off_does_not_count_in_the_overview_and_takes_no_copies()
+    {
+        long archiveId = 0;
+        await WithAsync(async (db, services) => archiveId = await CreateRegistryAsync(db, services, "archive", RegistryVisibility.Private));
+        var client = await SignedInAsync("admin@example.com", _token);
+        await PushImageAsync(client, "team/app", "1.0");
+        await PushImageAsync(client, "archive/other", "2.0");
+
+        await WithAsync(async (db, _) =>
+        {
+            await db.Registries.Where(r => r.Id == archiveId).ExecuteUpdateAsync(s => s.SetProperty(r => r.IsActive, false));
+            var actor = RegistryActor.ForPerson(_adminId, true, "admin");
+            var overview = await RepositoryService.OverviewAsync(db, actor, CancellationToken.None);
+            Assert.Equal((1, 1, 1), (overview.Registries, overview.Repositories, overview.Tags));
+            Assert.Equal(overview.ByRegistry.Single().Size, overview.Size);
+            Assert.Equal(0, overview.Shared);
+            Assert.False(overview.RecentArePulls);
+
+            // its images are kept: the page of the registry says how many
+            var off = await RegistryAdmin.GetAsync(db, actor, archiveId, CancellationToken.None);
+            Assert.Equal((false, 1), (off!.Value.Form.IsActive, off.Value.Form.Repositories));
+        });
+    }
+
+    [DbFact]
+    public async Task Who_only_pulls_through_a_cache_sees_what_was_pulled_last()
+    {
+        var client = await SignedInAsync("admin@example.com", _token);
+        await PushImageAsync(client, "team/app", "1.0");
+        await PushImageAsync(client, "team/tool", "1.0");
+        await WithAsync(async (db, _) =>
+        {
+            // a cache never has a push; the one pulled last comes first
+            await db.Repositories.ExecuteUpdateAsync(s => s.SetProperty(r => r.LastPushDate, (DateTime?)null));
+            var moment = DateTime.UtcNow;
+            await db.Repositories.Where(r => r.Name == "app").ExecuteUpdateAsync(s => s.SetProperty(r => r.LastPullDate, moment));
+            await db.Repositories.Where(r => r.Name == "tool").ExecuteUpdateAsync(s => s.SetProperty(r => r.LastPullDate, moment.AddHours(-1)));
+            var overview = await RepositoryService.OverviewAsync(db, RegistryActor.ForPerson(_adminId, true, "admin"), CancellationToken.None);
+            Assert.True(overview.RecentArePulls);
+            Assert.Equal(["app", "tool"], overview.Recent.Select(p => p.Repository.Name));
+        });
+    }
+
     private Task<HttpResponseMessage> TokenResponseAsync(string user, string password)
     {
         var client = Client();

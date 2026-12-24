@@ -44,7 +44,7 @@
 
 <div class="mat-cols md-cols">
     <div class="mat-col-12 mat-col-lg-7 md-stack">
-        @if (!hosted)
+        @if (!hosted && r.IsActive)
         {
             <section class="md-section">
                 <h2 class="md-section__title">@L["Registries.Browse"]</h2>
@@ -57,7 +57,7 @@
 
                 @if (Model.RemoteError is { } error)
                 {
-                    <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body">@error</div></div>
+                    <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("alert")<div class="mat-alert__body"><partial name="_Failure" model="error" /></div></div>
                 }
                 else if (Model.Catalog is null)
                 {
@@ -106,17 +106,30 @@
         <section class="md-section">
             <div class="md-section__head">
                 <h2 class="md-section__title">@L[hosted ? "Repositories.Title" : "Registries.Cached"]</h2>
-                @if (Model.RepositoryCount > Model.Repositories.Count)
+                @if (r.IsActive && Model.RepositoryCount > Model.Repositories.Count)
                 {
                     <a class="md-section__more" href="/Repositories?registry=@r.Id">@L["Registries.AllRepositories", Model.RepositoryCount]@Ui.Icon("chevron-right")</a>
                 }
             </div>
-            @if (Model.Repositories.Count == 0)
+            @if (!r.IsActive)
+            {
+                @* switched off: nothing is lost, and only an administrator sees this page *@
+                <div class="mat-card mat-empty">
+                    <span class="mat-empty__icon">@Ui.Icon(hosted ? "box" : "cache")</span>
+                    <div class="mat-empty__title">@(r.Repositories switch { 0 => L[hosted ? "Repositories.Empty" : r.ProxyEnabled ? "Registries.Cached.Empty" : "Registries.Kind.CacheOff"], 1 => L["Registries.Off.One"], _ => L["Registries.Off.Many", Ui.Number(r.Repositories)] })</div>
+                    <p>@L[r.Repositories switch { 0 => hosted ? "Registries.Off.Empty" : "Registries.Off.Empty.Remote", 1 => "Registries.Off.UseOne", _ => "Registries.Off.Use" }]</p>
+                    @if (Model.IsAdmin)
+                    {
+                        <a class="mat-btn mat-btn--primary" href="/Registries/Edit?id=@r.Id">@Ui.Icon("edit")<span>@L["Common.Edit"]</span></a>
+                    }
+                </div>
+            }
+            else if (Model.Repositories.Count == 0)
             {
                 <div class="mat-card mat-empty">
                     <span class="mat-empty__icon">@Ui.Icon(hosted ? "box" : "cache")</span>
                     <div class="mat-empty__title">@L[hosted ? "Repositories.Empty" : r.ProxyEnabled ? "Registries.Cached.Empty" : "Registries.Kind.CacheOff"]</div>
-                    <p>@L[hosted ? "Registries.Repositories.EmptyText" : r.ProxyEnabled ? "Registries.Cached.EmptyText" : "Registries.Cached.Off"]</p>
+                    <p>@L[hosted ? (Model.Role >= AccessRole.Editor ? "Registries.Repositories.EmptyText" : "Repositories.EmptyText.Viewer") : r.ProxyEnabled ? "Registries.Cached.EmptyText" : "Registries.Cached.Off"]</p>
                 </div>
             }
             else
@@ -126,7 +139,7 @@
         </section>
 
         <div class="mat-btn-row">
-            @if (Model.IsAdmin)
+            @if (Model.IsAdmin && r.IsActive)
             {
                 <a class="mat-btn mat-btn--primary" href="/Registries/Edit?id=@r.Id">@Ui.Icon("edit")<span>@L["Common.Edit"]</span></a>
             }
@@ -134,12 +147,15 @@
         </div>
     </div>
     <div class="mat-col-12 mat-col-lg-5 md-stack">
-        <div class="mat-card">
-            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
-            <div class="mat-card__body">
-                <partial name="_Commands" model="commands" />
+        @if (r.IsActive)
+        {
+            <div class="mat-card">
+                <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("terminal")@L["Overview.Start"]</h2></div>
+                <div class="mat-card__body">
+                    <partial name="_Commands" model="commands" />
+                </div>
             </div>
-        </div>
+        }
         <div class="mat-card">
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("info")@L["Repositories.Facts"]</h2></div>
             <div class="mat-card__body">
@@ -151,7 +167,7 @@
                         <dt>@L["Registries.Username"]</dt><dd>@(string.IsNullOrEmpty(r.Username) ? L["Registries.Anonymous"].Value : r.Username)</dd>
                         <dt>@L["Registries.LastCheck"]</dt><dd>@Ui.Ago(r.LastCheck, Model.Zone, L["Common.Never"].Value)</dd>
                     }
-                    <dt>@L["Repositories.Title"]</dt><dd>@Model.RepositoryCount</dd>
+                    <dt>@L["Repositories.Title"]</dt><dd>@Ui.Number(r.Repositories)</dd>
                 </dl>
             </div>
         </div>

@@ -116,13 +116,16 @@ else
                             <td class="mat-table__cell-actions">
                                 <div class="mat-table__actions">
                                     <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" data-copy="docker pull @Model.Image(t.Name)" aria-label="@L["Tags.CopyPull", t.Name]" data-tip="@L["Tags.CopyPullShort"]">@Ui.Icon("terminal")</button>
-                                    <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(t.Name)" aria-label="@L["Copies.CopyNamed", t.Name]" data-tip="@L["Copies.CopyTo"]">@Ui.Icon("copy")</a>
+                                    @if (Model.CanCopy)
+                                    {
+                                        <a class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(t.Name)" aria-label="@L["Copies.CopyNamed", t.Name]" data-tip="@L["Copies.CopyTo"]">@Ui.Icon("copy")</a>
+                                    }
                                     @if (r.CanWrite)
                                     {
                                         <form method="post" asp-page-handler="DeleteTag" asp-route-id="@r.Id">
                                             <input type="hidden" name="tag" value="@t.Name" />
                                             <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon mat-btn--sm" aria-label="@L["Tags.DeleteNamed", t.Name]" data-tip="@L["Common.Delete"]"
-                                                    data-confirm="@L["Tags.DeleteConfirm", t.Name]" data-confirm-ok="@L["Tags.Delete"]">@Ui.Icon("trash")</button>
+                                                    data-confirm="@L["Tags.DeleteConfirm", t.Name]" data-confirm-ok="@L["Tags.Delete"]" data-confirm-danger>@Ui.Icon("trash")</button>
                                         </form>
                                     }
                                 </div>
@@ -134,7 +137,7 @@ else
         }
         <partial name="_Pager" model="Model.Pager" />
         <div class="mat-actions">
-            @if (r.Tags > 0)
+            @if (r.Tags > 0 && Model.CanCopy)
             {
                 <a class="mat-btn mat-btn--primary" href="/Copies/New?source=@r.RegistryId&repository=@Uri.EscapeDataString(r.Name)&reference=@Uri.EscapeDataString(newest)">@Ui.Icon("copy")<span>@L["Copies.New"]</span></a>
             }

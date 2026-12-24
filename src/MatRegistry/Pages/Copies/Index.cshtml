@@ -20,7 +20,7 @@
     {
         var first = Model.Toolbar.Total == 0;
         var (url, label) = Model.CanCopy ? ("/Copies/New", L["Copies.New"].Value) : Model.IsAdmin ? ("/Registries/Edit", L["Registries.New"].Value) : ((string?)null, (string?)null);
-        <partial name="_Empty" model="@(new EmptyStateModel("copy", L[first ? "Copies.Empty" : "Lists.NoMatch"].Value, L[first ? (Model.CanCopy ? "Copies.EmptyText" : "Copies.NoTarget") : "Lists.ChangeTools"].Value, first, url, label, Model.Toolbar.UrlReset()))" />
+        <partial name="_Empty" model="@(new EmptyStateModel("copy", L[first ? "Copies.Empty" : "Lists.NoMatch"].Value, L[first ? (Model.CanCopy ? "Copies.EmptyText" : Model.IsAdmin ? "Copies.NoTarget.Admin" : "Copies.NoTarget") : "Lists.ChangeTools"].Value, first, url, label, Model.Toolbar.UrlReset()))" />
     }
     else
     {
@@ -55,7 +55,7 @@
                             }
                             else if (j.State == CopyState.Failed)
                             {
-                                <span class="md-clip md-danger" title="@j.Message">@j.Message</span>
+                                <span class="md-clip md-danger" title="@j.Message">@StoredTexts.Failure(j.Message).Text</span>
                             }
                             else if (j.State == CopyState.Done)
                             {
