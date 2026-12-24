@@ -62,6 +62,7 @@ public static partial class Ui
             : action.Contains("token", StringComparison.OrdinalIgnoreCase) ? Tile("key")
             : action.Contains("user", StringComparison.OrdinalIgnoreCase) || action.Contains("login", StringComparison.OrdinalIgnoreCase) || action.Contains("access", StringComparison.OrdinalIgnoreCase) ? Tile("users")
             : action.Contains("gc", StringComparison.OrdinalIgnoreCase) || action.Contains("clean", StringComparison.OrdinalIgnoreCase) ? Tile("broom")
+            : action.Contains("setting", StringComparison.OrdinalIgnoreCase) ? Tile("settings")
             : Tile("registry");
 
     /// <summary>A moment as "3 h ago"; the exact time is its tooltip. Nothing for a moment there is not (or <paramref name="none"/>).</summary>
